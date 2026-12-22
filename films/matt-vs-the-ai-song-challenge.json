@@ -1,0 +1,21 @@
+{
+  "title": "M@ vs. The AI Song Challenge",
+  "kind": "No Agenda · Episode 3",
+  "seconds": 179,
+  "tall": true,
+  "mp4": "https://music.pipchi.com/NoAgenda/matt-vs-the-ai-song-challenge.mp4",
+  "still": "/images/no-agenda/matt-vs-the-ai-song-challenge.jpg",
+  "blurb": "M@ runs a house full of AI tools, so the bench dares him to win a song challenge against one. Pride is on the line.",
+  "comments": [
+    {
+      "who": "The control room",
+      "from": "No Agenda",
+      "says": "Chad cheers for the machine just to watch M@ squirm, and LLM Larry offers to judge, which helps no one."
+    }
+  ],
+  "next": {
+    "slug": "matt-vs-laptop",
+    "by": "The control room",
+    "line": "He did it again, on purpose, with a Launchpad. Seven minutes, one take."
+  }
+}

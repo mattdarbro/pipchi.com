@@ -1,0 +1,30 @@
+{
+  "title": "Dial It Up",
+  "kind": "Music video",
+  "seconds": 121,
+  "youtube": "mYGpBsLJsQg",
+  "blurb": "On the surface it's a list song, one thing after another. But every line is a request, and by the end it isn't a list at all. It's a petition.",
+  "credits": [
+    [
+      "Written, performed and produced by",
+      "Matt Darbro"
+    ]
+  ],
+  "comments": [
+    {
+      "who": "Tallwood",
+      "from": "Proprietor, 3580",
+      "says": "It's a list. Then it isn't. I would tell you more, but the index is two dollars."
+    },
+    {
+      "who": "Mr. Chester",
+      "from": "The Mr. Chester Mysteries",
+      "says": "I counted the words. I shall keep the total to myself."
+    }
+  ],
+  "next": {
+    "slug": "wife-of-my-youth",
+    "by": "Tallwood",
+    "line": "The staff had opinions about this next one. They were wrong. It's a love song and it means it."
+  }
+}

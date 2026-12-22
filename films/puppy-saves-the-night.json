@@ -1,0 +1,30 @@
+{
+  "title": "Puppy Saves the Night",
+  "kind": "Story",
+  "seconds": 844,
+  "youtube": "aFUsapf8nPM",
+  "blurb": "Every night Puppy walks the perimeter. Tonight something has come down into the yard that doesn't smell like anything on this earth, and he's the only one in the house who's noticed.",
+  "credits": [
+    [
+      "From the short story by",
+      "S. Robert Darbro"
+    ]
+  ],
+  "comments": [
+    {
+      "who": "Inspector Ambrose Fitch",
+      "from": "Ravensmoor",
+      "says": "The dog noticed first. I noticed second, which in my line of work is very nearly the same thing."
+    },
+    {
+      "who": "Mr. Chester",
+      "from": "The Mr. Chester Mysteries",
+      "says": "One dog, one yard, one thing that does not belong. Simple arithmetic, and he was the only one who did it."
+    }
+  ],
+  "next": {
+    "slug": "autumn-lasted-all-year-long",
+    "by": "Mr. Chester",
+    "line": "The yard is safe. Now a song, and one more evening before the cold comes in."
+  }
+}

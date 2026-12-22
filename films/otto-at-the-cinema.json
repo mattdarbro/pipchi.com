@@ -1,0 +1,24 @@
+{
+  "title": "Otto at the Cinema",
+  "kind": "Story",
+  "seconds": 319,
+  "youtube": "ZwuuvJCXtQc",
+  "blurb": "Every night a pigeon named Otto watches the picture through the skylight of a little cinema he is quite certain he owns. Then one snowy evening the screen goes dark halfway through.",
+  "comments": [
+    {
+      "who": "Otto",
+      "from": "Rooftop pigeon, and the owner",
+      "says": "A fair likeness. The cinema is mine, as the picture makes perfectly clear."
+    },
+    {
+      "who": "Inspector Ambrose Fitch",
+      "from": "Ravensmoor",
+      "says": "A projectionist goes missing and nobody sends for me. I have made a note of it."
+    }
+  ],
+  "next": {
+    "slug": "puppy-saves-the-night",
+    "by": "Otto",
+    "line": "A dog, I am told. I have agreed to overlook it. He keeps a good watch."
+  }
+}

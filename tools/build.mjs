@@ -1,5 +1,5 @@
 /**
- * Builds the version-one pages from tools/catalogue.mjs:
+ * Builds the version-one pages from tools/catalogue.mjs and films/*.json:
  *
  *   /                     the front door (Pipchi Park)
  *   /theatre              Shows        /theatre/shorts   Shorts
@@ -36,6 +36,18 @@ const stamp = (s) => {
   return (h ? `${h}:${String(m).padStart(2, "0")}` : m) + ":" + String(x).padStart(2, "0");
 };
 
+// A "coming soon" card leaves by itself once the real thing is on a shelf:
+// a film with the same title, or a series with the same title and an episode in it.
+const same = (s = "") => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const arrived = new Set([
+  ...films.map((f) => same(f.title)),
+  ...shorts.series.filter((s) => s.items.length).map((s) => same(s.title)),
+]);
+const waiting = (items) => items.filter((it) => typeof it === "string" || !it.soon && !it.pill || !arrived.has(same(it.title)));
+// Where the picture comes from. A file of our own wins; YouTube plays only when there is no file.
+const playsFrom = (x) => (x.mp4 ? `data-mp4="${esc(x.mp4)}"` : `data-youtube="${esc(x.youtube)}"`);
+const elsewhere = (x) => x.mp4 || `https://www.youtube.com/watch?v=${x.youtube}`;
+
 // ── Small drawings ──────────────────────────────────────────────────────────
 const icon = (d, { size = 20, fill = false, sw = 1.8 } = {}) =>
   fill
@@ -53,6 +65,7 @@ const I = {
   book: "M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13",
   radio: "M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2zM11 14a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM14 12h4M14 16h4M7 8l9-5",
   compass: "M21 12a9 9 0 11-18 0 9 9 0 0118 0zM15.5 8.5l-2 5-5 2 2-5z",
+  words: "M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM7 11h4M13 11h4M7 15h7",
 };
 
 // ── The frame every page shares ─────────────────────────────────────────────
@@ -116,8 +129,12 @@ const foot = `
 function poster(item, { label, meta } = {}) {
   if (typeof item === "string") {
     const f = film(item);
+    // A real poster carries its own title: nothing is lettered over it.
+    const art = f.poster
+      ? `<img src="${f.poster}" alt="${esc(f.title)}" loading="lazy">`
+      : `<img src="${still(f)}" alt="" loading="lazy"><span class="lettering">${esc(label || f.title)}</span>`;
     return `<a class="poster" href="/watch/${f.slug}">
-<span class="art"><img src="${f.poster || still(f)}" alt="" loading="lazy"><span class="lettering">${esc(label || f.title)}</span></span>
+<span class="art">${art}</span>
 <span class="name">${esc(f.title)}</span>
 <span class="meta">${esc(meta || `${f.kind} · ${runtime(f.seconds)}`)}</span>
 </a>`;
@@ -137,7 +154,7 @@ function poster(item, { label, meta } = {}) {
 </div>`;
 }
 const wall = (items, cls = "", opts = () => ({})) =>
-  `<div class="wall ${cls}">\n${items.map((it, i) => poster(it, opts(it, i))).join("\n")}\n</div>`;
+  `<div class="wall ${cls}">\n${waiting(items).map((it, i) => poster(it, opts(it, i))).join("\n")}\n</div>`;
 
 // ── The front door ──────────────────────────────────────────────────────────
 function frontDoor() {
@@ -228,7 +245,7 @@ ${wall(shows.nowShowing)}
 
 <section class="band" aria-label="Trailer">
 <div class="two">
-<div class="trailer${t.tall ? " tall" : ""}" data-youtube="${t.youtube}">
+<div class="trailer${t.tall ? " tall" : ""}" ${playsFrom(t)}>
 <img src="${t.still}" alt="A still from the trailer for ${esc(t.title)}" loading="lazy">
 <span class="quiet">${icon(I.quiet, { size: 18 })}<span>Trailer</span></span>
 </div>
@@ -241,7 +258,7 @@ ${t.when ? `<p class="when">${esc(t.when)}</p>` : ""}
 ${t.film ? `<a class="btn" href="/watch/${t.film}">Watch the film</a>` : ""}
 <button type="button" class="btn ghost trailer-sound">Play the trailer</button>
 </div>
-<noscript><p class="when"><a href="https://www.youtube.com/watch?v=${t.youtube}">Watch the trailer</a></p></noscript>
+<noscript><p class="when"><a href="${esc(elsewhere(t))}">Watch the trailer</a></p></noscript>
 </div>
 </div>
 </section>
@@ -262,7 +279,9 @@ ${foot}
 }
 
 function shortsPage() {
+  const soon = waiting(shorts.soon);
   const series = shorts.series
+    .filter((s) => s.items.length)
     .map(
       (s) => `<section class="shelf">
 <div class="shelf-head"><div>
@@ -271,7 +290,7 @@ function shortsPage() {
 </div>
 ${s.all ? `<a class="more" href="${s.all.href}">${esc(s.all.label)}</a>` : ""}
 </div>
-${wall(s.items, "tall", (it, i) => ({ label: s.labels?.[i], meta: runtime(film(it).seconds) }))}
+${wall(s.items, "tall", (it, i) => ({ label: s.labels?.[i] || `Episode ${i + 1}`, meta: runtime(film(it).seconds) }))}
 </section>`,
     )
     .join("\n");
@@ -303,14 +322,14 @@ ${shorts.oneOffsAll ? `<a class="more" href="${shorts.oneOffsAll.href}">${esc(sh
 ${wall(shorts.oneOffs, "tall", (it) => ({ meta: runtime(film(it).seconds) }))}
 </section>
 ${
-  shorts.soon.length
+  soon.length
     ? `
 <section class="shelf" style="padding-bottom:72px">
 <div class="shelf-head"><div>
 <h2>Coming to the small screen</h2>
 <p>Not ready yet. They get their color when they are.</p>
 </div></div>
-${wall(shorts.soon, "tall")}
+${wall(soon, "tall")}
 </section>`
     : ""
 }
@@ -366,14 +385,13 @@ ${foot}
 // ── One film: the player, then the credits, then a clean ending ─────────────
 function homeTab(f) {
   if (shorts.oneOffs.includes(f.slug) || shorts.series.some((s) => s.items.includes(f.slug))) return ["/theatre/shorts", "Back to the shorts"];
-  if (maker.explainers.includes(f.slug)) return ["/theatre/maker", "Back to the workbench"];
+  if (maker.explainers.includes(f.slug) || maker.makingOf.includes(f.slug)) return ["/theatre/maker", "Back to the workbench"];
   return ["/theatre", "Back to the theatre"];
 }
 
 function filmPage(f) {
   const [backHref, backLabel] = homeTab(f);
-  const source = f.youtube ? `data-youtube="${f.youtube}"` : `data-mp4="${esc(f.mp4)}"`;
-  const elsewhere = f.youtube ? `https://www.youtube.com/watch?v=${f.youtube}` : f.mp4;
+  const source = playsFrom(f) + (f.mp4 && f.captions ? ` data-captions="${esc(f.captions)}"` : "");
   const credits = [["Made by", "Matt Darbro"], ...(f.credits || [])];
   const nxt = f.next ? film(f.next.slug) : null;
   const keepsakes = [
@@ -404,7 +422,7 @@ ${f.souvenir.image ? `<img src="${f.souvenir.image}" alt="" loading="lazy">` : "
     title: `${f.title}: a Pipchi production`,
     description: f.blurb,
     path: `/watch/${f.slug}`,
-    image: still(f),
+    image: f.card || still(f),
   })}
 <body class="dark">
 <header class="aisle">
@@ -426,10 +444,10 @@ ${f.souvenir.image ? `<img src="${f.souvenir.image}" alt="" loading="lazy">` : "
 <input class="reel" type="range" min="0" max="1000" value="0" aria-label="Where you are in the film">
 <span class="clock">0:00 / ${stamp(f.seconds)}</span>
 <button type="button" class="round sound" aria-label="Turn the sound off" aria-pressed="false">${icon(I.sound, { size: 22 })}</button>
-<button type="button" class="round full" aria-label="Full screen">${icon(I.full, { size: 22 })}</button>
+${f.mp4 && f.captions ? `<button type="button" class="round words" aria-label="Turn the captions on" aria-pressed="false">${icon(I.words, { size: 22 })}</button>\n` : ""}<button type="button" class="round full" aria-label="Full screen">${icon(I.full, { size: 22 })}</button>
 </div>
 </div>
-<noscript><p><a href="${esc(elsewhere)}">Watch ${esc(f.title)} here</a>. The player on this page needs scripts turned on.</p></noscript>
+<noscript><p><a href="${esc(elsewhere(f))}">Watch ${esc(f.title)} here</a>. The player on this page needs scripts turned on.</p></noscript>
 
 <div class="billing">
 <div>
@@ -743,7 +761,13 @@ async function put(path, html) {
 }
 
 // Every recommendation and shelf entry must point at a film that exists.
-for (const f of films) if (f.next) film(f.next.slug);
+for (const f of films) {
+  if (f.next) film(f.next.slug);
+  if (f.makingOf) film(f.makingOf);
+  if (!f.mp4 && !f.youtube) throw new Error(`"${f.slug}" has nowhere to play from: it needs an mp4 or a youtube id`);
+}
+for (const slug of [...shows.nowShowing, ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...maker.explainers, ...maker.makingOf])
+  if (typeof slug === "string") film(slug);
 
 let feeds = {};
 try {

@@ -78,7 +78,7 @@
     };
     var hooks = { playing: onPlaying, paused: onPaused, ended: onEnded, tick: paint };
 
-    var make = stage.dataset.youtube ? fromYouTube : fromFile;
+    var make = stage.dataset.mp4 ? fromFile : fromYouTube; // our own file wins
     make(stage, picture, hooks).then(function (f) {
       film = f;
       // One tap from the poster should be enough: try to begin straight away.
@@ -122,6 +122,15 @@
     } else {
       fullBtn.hidden = true; // a phone without full screen: turn it sideways instead
     }
+    var wordsBtn = $('.words', stage);
+    if (wordsBtn) wordsBtn.addEventListener('click', function () {
+      var v = $('video', picture), t = v && v.textTracks && v.textTracks[0]; if (!t) return;
+      var on = t.mode !== 'showing'; t.mode = on ? 'showing' : 'hidden';
+      wordsBtn.setAttribute('aria-pressed', String(on));
+      wordsBtn.setAttribute('aria-label', on ? 'Turn the captions off' : 'Turn the captions on');
+      wordsBtn.style.opacity = on ? '' : '.45';
+    });
+    if (wordsBtn) wordsBtn.style.opacity = '.45';
     if (seeEnding) seeEnding.addEventListener('click', function () { showEnding(true); });
     if (location.hash === '#ending') showEnding(false);
     window.addEventListener('hashchange', function () { if (location.hash === '#ending') showEnding(false); });
@@ -168,6 +177,14 @@
     var v = doc.createElement('video');
     v.playsInline = true; v.preload = 'metadata'; v.src = stage.dataset.mp4;
     v.setAttribute('aria-label', stage.dataset.title || 'The film');
+    if (stage.dataset.captions) {
+      // Captions sit ready and stay off until the button asks for them.
+      var t = doc.createElement('track');
+      t.kind = 'captions'; t.srclang = 'en'; t.label = 'English'; t.src = stage.dataset.captions;
+      v.appendChild(t);
+      t.addEventListener('load', function () { if (t.track.mode !== 'showing') t.track.mode = 'hidden'; });
+      t.track.mode = 'hidden';
+    }
     picture.appendChild(v);
     v.addEventListener('playing', on.playing);
     v.addEventListener('pause', function () { if (!v.ended) on.paused(); });
@@ -185,7 +202,7 @@
   }
 
   /* ── 2. The trailer shelf ──────────────────────────────────────────────── */
-  var trailer = $('.trailer[data-youtube]');
+  var trailer = $('.trailer[data-youtube], .trailer[data-mp4]');
   if (trailer) (function () {
     var soundBtn = $('.trailer-sound'), quiet = $('.quiet span', trailer), still = $('img', trailer);
     var player = null, wanted = false, loud = false, seen = false;
@@ -197,6 +214,23 @@
     var start = function () {
       wanted = true; say();
       if (player) { player.playVideo(); return; }
+      if (trailer.dataset.mp4) {
+        // Our own file: a plain video, dressed in the same few verbs the YouTube player has.
+        var v = doc.createElement('video');
+        v.muted = !loud; v.loop = true; v.playsInline = true; v.preload = 'metadata'; v.src = trailer.dataset.mp4;
+        v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+        trailer.insertBefore(v, trailer.firstChild);
+        v.addEventListener('playing', function () { still.hidden = true; });
+        player = {
+          playVideo: function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); },
+          pauseVideo: function () { v.pause(); },
+          mute: function () { v.muted = true; },
+          unMute: function () { v.muted = false; }
+        };
+        player.playVideo();
+        return;
+      }
       youtube().then(function (YT) {
         var holder = doc.createElement('div'); trailer.insertBefore(holder, trailer.firstChild);
         var id = trailer.dataset.youtube;

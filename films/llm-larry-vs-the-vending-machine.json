@@ -1,0 +1,21 @@
+{
+  "title": "LLM Larry vs. The Vending Machine",
+  "kind": "No Agenda · Episode 2",
+  "seconds": 176,
+  "tall": true,
+  "mp4": "https://music.pipchi.com/NoAgenda/llm-larry-vs-the-vending-machine.mp4",
+  "still": "/images/no-agenda/llm-larry-vs-the-vending-machine.jpg",
+  "blurb": "LLM Larry can summarize the internet, but he cannot get the machine to drop a bag of chips. A one-sided rivalry with a coil that won't spin.",
+  "comments": [
+    {
+      "who": "The control room",
+      "from": "No Agenda",
+      "says": "The bench does not help. The bench never helps."
+    }
+  ],
+  "next": {
+    "slug": "matt-vs-the-ai-song-challenge",
+    "by": "The control room",
+    "line": "Episode three. The founder takes on his own machines."
+  }
+}

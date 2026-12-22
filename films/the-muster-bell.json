@@ -1,0 +1,30 @@
+{
+  "title": "The Muster Bell",
+  "kind": "Story",
+  "seconds": 857,
+  "youtube": "rsF8sE-DQn8",
+  "blurb": "Halloween night, 1931. Corra Ashworth came home to Blackdamp Hollow to bury her father and be gone by noon. There are eleven names to read aloud before the church bell strikes twelve.",
+  "souvenir": {
+    "kind": "A story, read aloud",
+    "text": "The Muster Bell began as a short story. Hear the whole of it read out loud on Thirty Minutes Away.",
+    "cta": "Take it home",
+    "href": "/thirty-minutes-away"
+  },
+  "comments": [
+    {
+      "who": "Mr. Chester",
+      "from": "The Mr. Chester Mysteries",
+      "says": "Eleven names before midnight. I counted along, and I would not have cared to be the twelfth."
+    },
+    {
+      "who": "Otto",
+      "from": "Rooftop pigeon, Otto at the Cinema",
+      "says": "I do not care for bells as a rule. This one I will allow."
+    }
+  ],
+  "next": {
+    "slug": "otto-at-the-cinema",
+    "by": "Mr. Chester",
+    "line": "After a night like that one, something small and warm. A pigeon, a projector and a little snow."
+  }
+}

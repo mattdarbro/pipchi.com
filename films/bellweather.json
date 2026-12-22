@@ -1,0 +1,42 @@
+{
+  "title": "Bellweather",
+  "kind": "Feature",
+  "seconds": 3492,
+  "youtube": "IZgmxBtOVfc",
+  "blurb": "A surveyor who can't leave a crooked thing alone comes to a village built wrong on purpose, and moves the one stone everyone warned him never to touch. It keeps coming back.",
+  "credits": [
+    [
+      "Closing song",
+      "Little Crooked Town"
+    ]
+  ],
+  "souvenir": {
+    "kind": "The book",
+    "image": "/images/house/books/bellweather.jpg",
+    "text": "The Keeper at Bellweather is a book as well. Take the crooked little town home and read it by a lamp.",
+    "cta": "Take it home",
+    "href": "/bellweather"
+  },
+  "comments": [
+    {
+      "who": "Mr. Chester",
+      "from": "The Mr. Chester Mysteries",
+      "says": "A fine piece of work. I should like a word with whoever rang that bell, purely as a formality."
+    },
+    {
+      "who": "Inspector Ambrose Fitch",
+      "from": "Ravensmoor",
+      "says": "I solved it in the first minute. I was wrong, naturally, but I did solve it."
+    },
+    {
+      "who": "Otto",
+      "from": "Rooftop pigeon, Otto at the Cinema",
+      "says": "Watched it through the projection window. Twice. The second time on purpose."
+    }
+  ],
+  "next": {
+    "slug": "the-muster-bell",
+    "by": "Mr. Chester",
+    "line": "If Bellweather stayed with you, this is the second bell. One suggestion, and only the one."
+  }
+}

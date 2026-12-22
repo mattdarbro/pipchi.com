@@ -1,0 +1,21 @@
+{
+  "title": "He Stopped Drawing",
+  "kind": "Short",
+  "seconds": 163,
+  "tall": true,
+  "mp4": "https://music.pipchi.com/SMS/he-stopped-drawing.mp4",
+  "still": "/images/save-my-shorts/he-stopped-drawing.jpg",
+  "blurb": "He put the pencil down. The sketchbook kept going without him.",
+  "comments": [
+    {
+      "who": "Pirou",
+      "from": "Save My Shorts",
+      "says": "I love this one because it argues with quitting. You can stop. The thing you started might keep going anyway."
+    }
+  ],
+  "next": {
+    "slug": "table-12",
+    "by": "Pirou",
+    "line": "The best reservations are the ones somebody kept for you."
+  }
+}

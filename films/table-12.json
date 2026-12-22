@@ -1,0 +1,20 @@
+{
+  "title": "Table 12",
+  "kind": "Short",
+  "seconds": 234,
+  "mp4": "https://music.pipchi.com/SMS/table-12.mp4",
+  "still": "/images/save-my-shorts/table-12.jpg",
+  "blurb": "A woman in burgundy walks the length of a grand dining room toward one reserved table.",
+  "comments": [
+    {
+      "who": "Pirou",
+      "from": "Save My Shorts",
+      "says": "Most shorts are a single held breath; this one's a whole walk. Stay in your seat for it."
+    }
+  ],
+  "next": {
+    "slug": "a-door-that-remembers",
+    "by": "Pirou",
+    "line": "Three doors in a row. None of them are exits."
+  }
+}

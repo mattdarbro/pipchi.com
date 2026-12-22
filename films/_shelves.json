@@ -1,0 +1,95 @@
+{
+  "shows": {
+    "nowShowing": [
+      "bellweather",
+      "the-muster-bell",
+      "otto-at-the-cinema",
+      "puppy-saves-the-night",
+      "autumn-lasted-all-year-long",
+      {
+        "room": "/writtenonme",
+        "title": "Written On Me",
+        "kind": "Short film · its own room",
+        "still": "/images/writtenonme/hero-watching-room.jpg"
+      }
+    ],
+    "trailer": {
+      "youtube": "GRrsm_i3dmg",
+      "tall": true,
+      "still": "/images/house/films/the-restoration-wing.jpg",
+      "title": "The Restoration Wing",
+      "blurb": "In a city where the sick are healed by looking at art, three outcasts who patched themselves together with scrap break into the gallery to ruin its opening night.",
+      "when": "Coming to the theatre in early 2027"
+    },
+    "thursday": [
+      "christmas-in-nairobi",
+      "dial-it-up",
+      "wife-of-my-youth",
+      "bleach"
+    ]
+  },
+  "shorts": {
+    "series": [
+      {
+        "title": "No Agenda",
+        "line": "Four people arguing about Pipchi, and LLM Larry too. Start at one.",
+        "all": {
+          "href": "/no-agenda",
+          "label": "All the episodes, in order"
+        },
+        "items": [
+          "annie-vs-old-guys-rule",
+          "llm-larry-vs-the-vending-machine",
+          "matt-vs-the-ai-song-challenge"
+        ]
+      },
+      {
+        "title": "As Is",
+        "line": "A micro drama, told in small episodes. Start at one.",
+        "items": []
+      }
+    ],
+    "soon": [
+      {
+        "title": "As Is",
+        "kind": "A micro drama told in about forty small episodes",
+        "pill": "Being made"
+      }
+    ],
+    "oneOffs": [
+      "intentionally-wrong-machines",
+      "he-stopped-drawing",
+      "table-12",
+      "a-door-that-remembers"
+    ],
+    "oneOffsAll": {
+      "href": "/save-my-shorts",
+      "label": "More at Pirou's picture house"
+    }
+  },
+  "maker": {
+    "makingOf": [
+      {
+        "soon": true,
+        "title": "The making of Bellweather",
+        "kind": "Goes with Bellweather",
+        "pill": "On the bench"
+      },
+      {
+        "soon": true,
+        "title": "The making of The Muster Bell",
+        "kind": "Goes with The Muster Bell",
+        "pill": "On the bench"
+      },
+      {
+        "soon": true,
+        "title": "The making of Merry and Misinterpreted",
+        "kind": "Goes with Merry and Misinterpreted",
+        "pill": "On the bench"
+      }
+    ],
+    "explainers": [
+      "matt-vs-laptop"
+    ]
+  }
+}
