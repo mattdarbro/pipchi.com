@@ -67,7 +67,7 @@ BASE = ENV.get("PIPCHI_BASE", "pipchi-v1-theatre")
 LIVE_SITE = "https://www.pipchi.com"
 BUCKET = ENV.get("FILMS_R2_BUCKET", "pipchi-music")
 PUBLIC_BASE = ENV.get("FILMS_PUBLIC_BASE", "https://music.pipchi.com").rstrip("/")
-PREFIX = "Films/"
+PREFIX = ENV.get("FILMS_PREFIX", "Films/")
 OWNED_MARK = ".git/pipchi-drop-owned"  # only a clone carrying this file is ever reset by the tool
 SETTLE_SECONDS = 120  # a file touched more recently than this may still be copying
 
@@ -824,6 +824,14 @@ def fingerprint(plan: dict) -> dict:
     return {role: sha8(Path(p)) for role, p in plan["files"].items()}
 
 
+def still_stands(st: dict) -> bool:
+    """True when the preview branch is still on GitHub as we left it, sitting on top of the site as it is now."""
+    remote = git("rev-parse", "--verify", "--quiet", f"origin/{st['branch']}", check=False).stdout.strip()
+    if remote != st.get("commit") or not st.get("preview"):
+        return False
+    return git("merge-base", "--is-ancestor", base_ref(), st["commit"], check=False).returncode == 0
+
+
 class Lock:
     def __enter__(self):
         WORK.mkdir(parents=True, exist_ok=True)
@@ -887,6 +895,13 @@ def cmd_preview(args):
         done = 0
         for plan in [p for p in plans if not p["problems"]]:
             slug = plan["slug"]
+            st = load_state(slug)
+            if st and st.get("fingerprint") == fingerprint(plan) and still_stands(st):
+                say(f"{slug}: already previewed {st['when']}, and neither the folder nor the site has changed since.")
+                say(f"   PREVIEW  {st.get('preview') or '(link not found: ' + st.get('preview_note', '') + ')'}")
+                say(f"   Waiting for Matt's yes. Then:  drop.py publish {slug} --matt-said-yes\n")
+                done += 1
+                continue
             say(f"{slug}: preparing")
             for w in plan["warnings"]:
                 say(f"   ! {w}")
