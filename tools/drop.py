@@ -262,7 +262,7 @@ def parse_text(path: Path, problems: list, warnings: list) -> dict:
                     warnings.append(f"film.txt has two “{m.group(1).strip()}” lines. I used the last one.")
                 out[key] = val
                 last = (key, None)
-        elif last:  # a long line that wrapped
+        elif last and (not m or last[0] in ("blurb", "note", "next_line", "comment", "credits")):  # a long line that wrapped
             k, i = last
             if i is None:
                 out[k] = (out[k] + " " + line.strip()).strip()
