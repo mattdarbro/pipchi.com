@@ -23,7 +23,7 @@
 <body>
 <header class="top bare">
 <a class="brand" href="/"><img src="/images/house/logo.png" alt="" width="44" height="44">Pipchi.com</a>
-<nav class="places" aria-label="Places in the park"><a href="/theatre">The Theatre</a><a href="/library">The Library</a><a href="/wireless">The Wireless</a></nav>
+
 </header>
 <main>
 <section class="marquee door">
@@ -31,58 +31,137 @@
 <p class="kicker">Pipchi Productions presents</p>
 <h1 class="title">Pipchi Park</h1>
 <p class="motto">Strange And Beautiful Worlds</p>
-<p class="lede">Step inside. Every corner of the park opens on a world we made, and every visit has an ending.</p>
+<p class="lede">A small park of worlds we made: films, books, radio dramas and songs. The doors are going up one at a time.</p>
 <div class="btns">
-<a class="btn" href="#places">Come in</a>
-<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>
+<a class="btn" href="#letter">Tell me when a door opens</a>
+<a class="btn ghost" href="#open-now" style="border-color:#F3F1EC">See what's open now</a>
 </div>
 </div>
 <img src="/images/house/bumper-park.jpg" alt="The Pipchi bumper: a city skyline with a heart, paintbrushes, gears, an atom, two cars on a ramp and glowing light bulbs" width="1280" height="720">
 </section>
 
+<section class="letter" id="letter" aria-labelledby="letter-h">
+<div class="words">
+<h2 id="letter-h">A note when a door opens</h2>
+<p>Leave your email and I'll write when something new goes up. A short note from me, only then.</p>
+</div>
+<form class="signup" action="/api/subscribe" method="post" data-signup>
+<label for="signup-email">Your email</label>
+<div class="line">
+<input id="signup-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+<button type="submit" class="btn">Put me on the list</button>
+</div>
+<p class="stagedoor" aria-hidden="true"><label>Leave this one empty <input type="text" name="stagedoor" tabindex="-1" autocomplete="off"></label></p>
+<p class="said" role="status" aria-live="polite"></p>
+<p class="small">Only used for these notes. <a href="/privacy">Privacy</a></p>
+</form>
+</section>
+
 <section class="where" id="places">
 <div class="where-head">
-<h2>Where to tonight?</h2>
-<p>Pick the kind of evening you feel like. Each one leads somewhere finished.</p>
+<h2>What's going up</h2>
+<p>Four doors, still being built. Each one will lead somewhere finished.</p>
 </div>
 <div class="signs" id="rooms">
-<a class="sign" id="watch" href="/theatre">
-<span class="lamp" aria-hidden="true" style="color:#0E0E0F"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+<div class="sign soon" id="watch">
+<span class="lamp" aria-hidden="true"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
 <span class="words">
 <span class="name" role="heading" aria-level="3">The Theatre</span>
 <span class="what">Short films and music videos, hung up as posters. Pick one and the lights go down.</span>
-<span class="go">Take a seat</span>
-
+<span class="pill">Coming soon</span>
 </span>
-</a>
-<a class="sign" id="books" href="/library">
-<span class="lamp" aria-hidden="true" style="color:#0E0E0F"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg></span>
+</div>
+<div class="sign soon" id="books">
+<span class="lamp" aria-hidden="true"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg></span>
 <span class="words">
 <span class="name" role="heading" aria-level="3">The Library</span>
 <span class="what">The books we wrote: Mr. Chester, Bellweather, Admit It. Finished, printed and ready to go home with you.</span>
-<span class="go">Browse the shelves</span>
-
+<span class="pill">Coming soon</span>
 </span>
-</a>
-<a class="sign" href="/wireless">
-<span class="lamp" aria-hidden="true" style="color:#0E0E0F"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2zM11 14a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM14 12h4M14 16h4M7 8l9-5"/></svg></span>
+</div>
+<div class="sign soon">
+<span class="lamp" aria-hidden="true"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2zM11 14a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM14 12h4M14 16h4M7 8l9-5"/></svg></span>
 <span class="words">
 <span class="name" role="heading" aria-level="3">The Wireless</span>
 <span class="what">Radio dramas, music and podcasts. Close your eyes and let the sound do the pictures.</span>
-<span class="go">Tune in</span>
-
+<span class="pill">Coming soon</span>
 </span>
-</a>
-<a class="sign" href="https://park.pipchi.com">
-<span class="lamp" aria-hidden="true" style="color:#0E0E0F"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+</div>
+<div class="sign soon">
+<span class="lamp" aria-hidden="true"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
 <span class="words">
 <span class="name" role="heading" aria-level="3">The Rides</span>
 <span class="what">Stroll or ride through the worlds: Dr Boffin's Gallery, Victorian Lo-fi, the Italian Postcard, the Brazilian Diorama.</span>
-<span class="go">Walk the park</span>
-<span class="addr">park.pipchi.com</span>
+<span class="pill">Coming soon</span>
 </span>
-</a>
 </div>
+</div>
+</section>
+
+<section class="open-now" id="open-now">
+<div class="where-head">
+<h2>Open now</h2>
+<p>These rooms are already up. Each is a small world with its own look.</p>
+</div>
+<ul class="rows">
+<li>
+<span class="what"><b>Written On Me</b><span>A short film. Watched by itself, in the dark.</span></span>
+<a href="/writtenonme">Watch</a>
+</li>
+<li>
+<span class="what"><b>Save My Shorts</b><span>A little picture house. Short films, danced in.</span></span>
+<a href="/save-my-shorts">Step in</a>
+</li>
+<li>
+<span class="what"><b>No Agenda</b><span>Four people arguing about Pipchi. LLM Larry too.</span></span>
+<a href="/no-agenda">Sit in</a>
+</li>
+<li>
+<span class="what"><b>Thirty Minutes Away</b><span>A podcast. One short story, read out loud, and the talk around it.</span></span>
+<a href="/thirty-minutes-away">Listen</a>
+</li>
+<li>
+<span class="what"><b>3580</b><span>Tallwood's record shop: music, videos, The Coat, Walt Is Here.</span></span>
+<a href="/3580">Browse</a>
+</li>
+<li>
+<span class="what"><b>Found Universes</b><span>Dr. Wally Boffin's three volumes: Italy, Brazil and Victorian lo-fi.</span></span>
+<a href="/found-universes">Open the door</a>
+</li>
+<li>
+<span class="what"><b>The Keeper at Bellweather</b><span>A crooked little town. The book and the film.</span></span>
+<a href="/bellweather">Visit</a>
+</li>
+<li>
+<span class="what"><b>The Friends of George Washington's Father</b><span>The next novel, in the works now. The room is set.</span></span>
+<a href="/george-washingtons-father">Step inside</a>
+</li>
+<li>
+<span class="what"><b>Pipchi Park</b><span>A little dark ride through the worlds. The poster is up.</span></span>
+<a href="/park">See the poster</a>
+</li>
+</ul>
+<div class="where-head sub">
+<h3>Books on the shelf</h3>
+</div>
+<ul class="rows">
+<li>
+<span class="what"><b>Table Seven</b><span>A Mr. Chester mystery · Book one</span></span>
+<span class="ways"><a href="https://www.amazon.com/dp/B0HMSDWM18" rel="noopener">On Amazon</a><a href="https://books.apple.com/us/audiobook/table-seven/id6839667281" rel="noopener">Audiobook</a></span>
+</li>
+<li>
+<span class="what"><b>Solve for X</b><span>A Mr. Chester mystery · Book two</span></span>
+<span class="ways"><a href="https://www.amazon.com/dp/B0HMSDWM18" rel="noopener">On Amazon</a></span>
+</li>
+<li>
+<span class="what"><b>The Keeper at Bellweather</b><span>Novella</span></span>
+<span class="ways"><a href="/bellweather">The book</a><a href="https://books.apple.com/us/audiobook/the-keeper-at-bellweather/id6839667735" rel="noopener">Audiobook</a></span>
+</li>
+<li>
+<span class="what"><b>Admit It</b><span>The Strange Tale of Depsey the Rabbit</span></span>
+<span class="ways"><a href="https://www.amazon.com/dp/B0HDWQ7JL1" rel="noopener">Kindle</a><a href="https://www.amazon.com/dp/B0HF822DQ3" rel="noopener">Paperback</a><a href="https://books.apple.com/us/audiobook/admit-it/id6839667032" rel="noopener">Audiobook</a></span>
+</li>
+</ul>
 </section>
 </main>
 

@@ -374,4 +374,28 @@
       }
     }).catch(function () {});
   })();
+  // ── The sign-up on the front door ─────────────────────────────────────────
+  // Sends the address to /api/subscribe and says plainly what happened.
+  document.querySelectorAll("form[data-signup]").forEach(function (form) {
+    var said = form.querySelector(".said");
+    var button = form.querySelector("button[type=submit]");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var say = function (text, ok) { said.textContent = text; said.classList.toggle("no", !ok); };
+      button.disabled = true;
+      say("One moment.", true);
+      fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.elements.email.value, stagedoor: form.elements.stagedoor.value }),
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, message: j && j.message }; }); })
+        .then(function (r) {
+          if (r.ok) { say("You're on the list. I'll write when a door opens.", true); form.reset(); }
+          else say(r.message || "That didn't go through. Try again in a moment.", false);
+        })
+        .catch(function () { say("That didn't go through. Try again in a moment.", false); })
+        .then(function () { button.disabled = false; });
+    });
+  });
 })();

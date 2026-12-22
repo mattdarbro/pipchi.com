@@ -489,3 +489,39 @@ html:not(.js) .needs-js { display: none; }
 
 /* A shelf with nothing on it yet: the heading stays, and the gap is plain to see. */
 .empty-shelf { border: 1px dashed var(--line); border-radius: 6px; padding: 28px 24px; color: var(--ash); font-size: 16px; }
+
+/* ── The front door while the rest is being built ──────────────────────── */
+.sign.soon { cursor: default; border: 1.5px dashed rgba(243, 241, 236, 0.35); background: transparent; }
+.sign.soon:hover { transform: none; box-shadow: none; }
+.sign.soon .lamp { background: transparent; border: 1.5px solid var(--line); color: var(--soft); box-shadow: none; }
+.sign.soon .name { color: var(--soft); text-shadow: none; }
+.sign.soon .pill { position: static; margin-top: 6px; }
+
+.letter {
+  margin: 0 5% 88px; padding: 36px clamp(22px, 4vw, 48px); border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px 48px; align-items: center;
+}
+.letter .words { display: flex; flex-direction: column; gap: 10px; }
+.letter h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3vw, 36px); line-height: 1.12; }
+.letter .words p { max-width: 460px; font-size: 18px; color: var(--soft); }
+.signup { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.signup label { font-weight: 700; font-size: 15px; }
+.signup .line { display: flex; flex-wrap: wrap; gap: 12px; }
+.signup input[type="email"] {
+  flex: 1 1 220px; min-width: 0; min-height: 56px; padding: 0 18px; border-radius: 999px;
+  border: 1.5px solid rgba(243, 241, 236, 0.5); background: var(--night); color: var(--ivory); font: inherit; font-size: 17px;
+}
+.signup input[type="email"]::placeholder { color: var(--ash); }
+.signup input[type="email"]:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.signup button[disabled] { opacity: .6; cursor: default; }
+.signup .stagedoor { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.signup .said { min-height: 24px; font-size: 16px; color: var(--ivory); }
+.signup .said.no { color: #FFB4A8; }
+.signup .small { font-size: 14px; color: var(--soft); }
+.signup .small a { text-underline-offset: 4px; }
+
+.open-now { padding: 0 5% 96px; display: flex; flex-direction: column; gap: 24px; }
+.open-now .rows { max-width: 900px; }
+.open-now .where-head.sub { margin-top: 28px; }
+.open-now h3 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.2; }
+.open-now .ways { display: flex; flex-wrap: wrap; gap: 0 20px; }

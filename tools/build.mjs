@@ -11,10 +11,10 @@
  * when it deploys. The older rooms (/3580, /bellweather, /save-my-shorts,
  * /park and the rest) are not touched by this script.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { films, shows, shorts, maker, books, desk } from "./catalogue.mjs";
+import { films, shows, shorts, maker, books, desk, open, rooms } from "./catalogue.mjs";
 import { buildFeeds } from "../api/feeds.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -161,7 +161,10 @@ const wall = (items, cls = "", opts = () => ({})) =>
 
 // ── The front door ──────────────────────────────────────────────────────────
 function frontDoor() {
-  const sign = ({ id, href, glyph, name, what, go, addr }) => `<a class="sign"${id ? ` id="${id}"` : ""} href="${href}">
+  // An open door is a link. A closed one is a plain card that says "Coming soon".
+  const sign = ({ id, href, glyph, name, what, go, addr, isOpen }) =>
+    isOpen
+      ? `<a class="sign"${id ? ` id="${id}"` : ""} href="${href}">
 <span class="lamp" aria-hidden="true" style="color:#0E0E0F">${icon(glyph, { size: 32, sw: 1.6 })}</span>
 <span class="words">
 <span class="name" role="heading" aria-level="3">${name}</span>
@@ -169,7 +172,19 @@ function frontDoor() {
 <span class="go">${go}</span>
 ${addr ? `<span class="addr">${addr}</span>` : ""}
 </span>
-</a>`;
+</a>`
+      : `<div class="sign soon"${id ? ` id="${id}"` : ""}>
+<span class="lamp" aria-hidden="true">${icon(glyph, { size: 32, sw: 1.6 })}</span>
+<span class="words">
+<span class="name" role="heading" aria-level="3">${name}</span>
+<span class="what">${what}</span>
+<span class="pill">Coming soon</span>
+</span>
+</div>`;
+  const anyOpen = open.theatre || open.library || open.wireless;
+  const allOpen = open.theatre && open.library && open.wireless && open.rides;
+  const nav = [open.theatre && `<a href="/theatre">The Theatre</a>`, open.library && `<a href="/library">The Library</a>`, open.wireless && `<a href="/wireless">The Wireless</a>`].filter(Boolean).join("");
+  const outside = (h) => (/^https?:/.test(h) ? ' rel="noopener"' : "");
   return `${head({
     title: "Pipchi Park: strange and beautiful worlds",
     description: "Step inside. Every corner of the park opens on a world we made, and every visit has an ending.",
@@ -178,7 +193,7 @@ ${addr ? `<span class="addr">${addr}</span>` : ""}
 <body>
 <header class="top bare">
 ${brand}
-<nav class="places" aria-label="Places in the park"><a href="/theatre">The Theatre</a><a href="/library">The Library</a><a href="/wireless">The Wireless</a></nav>
+${nav ? `<nav class="places" aria-label="Places in the park">${nav}</nav>` : ""}
 </header>
 <main>
 <section class="marquee door">
@@ -186,26 +201,65 @@ ${brand}
 <p class="kicker">Pipchi Productions presents</p>
 <h1 class="title">Pipchi Park</h1>
 <p class="motto">Strange And Beautiful Worlds</p>
-<p class="lede">Step inside. Every corner of the park opens on a world we made, and every visit has an ending.</p>
+<p class="lede">${allOpen ? "Step inside. Every corner of the park opens on a world we made, and every visit has an ending." : "A small park of worlds we made: films, books, radio dramas and songs. The doors are going up one at a time."}</p>
 <div class="btns">
-<a class="btn" href="#places">Come in</a>
-<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>
+${allOpen ? `<a class="btn" href="#places">Come in</a>` : `<a class="btn" href="#letter">Tell me when a door opens</a>`}
+${open.theatre ? `<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>` : `<a class="btn ghost" href="#open-now" style="border-color:#F3F1EC">See what's open now</a>`}
 </div>
 </div>
 <img src="/images/house/bumper-park.jpg" alt="The Pipchi bumper: a city skyline with a heart, paintbrushes, gears, an atom, two cars on a ramp and glowing light bulbs" width="1280" height="720">
 </section>
 
+<section class="letter" id="letter" aria-labelledby="letter-h">
+<div class="words">
+<h2 id="letter-h">A note when a door opens</h2>
+<p>Leave your email and I'll write when something new goes up. A short note from me, only then.</p>
+</div>
+<form class="signup" action="/api/subscribe" method="post" data-signup>
+<label for="signup-email">Your email</label>
+<div class="line">
+<input id="signup-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+<button type="submit" class="btn">Put me on the list</button>
+</div>
+<p class="stagedoor" aria-hidden="true"><label>Leave this one empty <input type="text" name="stagedoor" tabindex="-1" autocomplete="off"></label></p>
+<p class="said" role="status" aria-live="polite"></p>
+<p class="small">Only used for these notes. <a href="/privacy">Privacy</a></p>
+</form>
+</section>
+
 <section class="where" id="places">
 <div class="where-head">
-<h2>Where to tonight?</h2>
-<p>Pick the kind of evening you feel like. Each one leads somewhere finished.</p>
+<h2>${allOpen ? "Where to tonight?" : "What's going up"}</h2>
+<p>${allOpen ? "Pick the kind of evening you feel like. Each one leads somewhere finished." : anyOpen ? "Some doors are open. The rest are still being built." : "Four doors, still being built. Each one will lead somewhere finished."}</p>
 </div>
 <div class="signs" id="rooms">
-${sign({ id: "watch", href: "/theatre", glyph: I.film, name: "The Theatre", what: "Short films and music videos, hung up as posters. Pick one and the lights go down.", go: "Take a seat" })}
-${sign({ id: "books", href: "/library", glyph: I.book, name: "The Library", what: "The books we wrote: Mr. Chester, Bellweather, Admit It. Finished, printed and ready to go home with you.", go: "Browse the shelves" })}
-${sign({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio dramas, music and podcasts. Close your eyes and let the sound do the pictures.", go: "Tune in" })}
-${sign({ href: "https://park.pipchi.com", glyph: I.compass, name: "The Rides", what: "Stroll or ride through the worlds: Dr Boffin's Gallery, Victorian Lo-fi, the Italian Postcard, the Brazilian Diorama.", go: "Walk the park", addr: "park.pipchi.com" })}
+${sign({ id: "watch", href: "/theatre", glyph: I.film, name: "The Theatre", what: "Short films and music videos, hung up as posters. Pick one and the lights go down.", go: "Take a seat", isOpen: open.theatre })}
+${sign({ id: "books", href: "/library", glyph: I.book, name: "The Library", what: "The books we wrote: Mr. Chester, Bellweather, Admit It. Finished, printed and ready to go home with you.", go: "Browse the shelves", isOpen: open.library })}
+${sign({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio dramas, music and podcasts. Close your eyes and let the sound do the pictures.", go: "Tune in", isOpen: open.wireless })}
+${sign({ href: "https://park.pipchi.com", glyph: I.compass, name: "The Rides", what: "Stroll or ride through the worlds: Dr Boffin's Gallery, Victorian Lo-fi, the Italian Postcard, the Brazilian Diorama.", go: "Walk the park", addr: "park.pipchi.com", isOpen: open.rides })}
 </div>
+</section>
+
+<section class="open-now" id="open-now">
+<div class="where-head">
+<h2>Open now</h2>
+<p>These rooms are already up. Each is a small world with its own look.</p>
+</div>
+<ul class="rows">
+${rooms.map((r) => `<li>
+<span class="what"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>
+<a href="${r.href}">${esc(r.go)}</a>
+</li>`).join("\n")}
+</ul>
+${open.library ? "" : `<div class="where-head sub">
+<h3>Books on the shelf</h3>
+</div>
+<ul class="rows">
+${books.map((k) => `<li>
+<span class="what"><b>${esc(k.title)}</b><span>${esc(k.line.replace(/ · goes with the film Bellweather/, ""))}</span></span>
+<span class="ways">${k.links.map(([n, h]) => `<a href="${h}"${outside(h)}>${esc(n)}</a>`).join("")}</span>
+</li>`).join("\n")}
+</ul>`}
 </section>
 </main>
 ${foot}
@@ -783,9 +837,15 @@ try {
 for (const k of Object.keys(feeds)) feeds[k] = feeds[k].map(({ title, audio, art, duration, n, show }) => ({ title, audio, art, duration, n, show }));
 
 await put("index.html", frontDoor());
-await put("theatre/index.html", showsPage());
-await put("theatre/shorts.html", shortsPage());
-await put("theatre/maker.html", makerPage());
-for (const f of films) await put(`watch/${f.slug}.html`, filmPage(f));
-await put("library/index.html", libraryPage());
-await put("wireless/index.html", wirelessPage(feeds));
+// A closed door has no pages. Anything left from an earlier build is taken away.
+const shut = (...paths) => Promise.all(paths.map((p) => rm(join(ROOT, p), { recursive: true, force: true })));
+if (open.theatre) {
+  await put("theatre/index.html", showsPage());
+  await put("theatre/shorts.html", shortsPage());
+  await put("theatre/maker.html", makerPage());
+  for (const f of films) await put(`watch/${f.slug}.html`, filmPage(f));
+} else await shut("theatre", "watch");
+if (open.library) await put("library/index.html", libraryPage());
+else await shut("library");
+if (open.wireless) await put("wireless/index.html", wirelessPage(feeds));
+else await shut("wireless");

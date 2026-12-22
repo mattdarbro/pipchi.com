@@ -110,3 +110,23 @@ export const desk = [
   { title: "Hope in the Ink", line: "A companion to Admit It" },
   { title: "The Friends of George Washington's Father", line: "The next novel. The room is set.", href: "/george-washingtons-father" },
 ];
+
+// ── Which doors are open ────────────────────────────────────────────────────
+// A closed door shows on the front page as "Coming soon" and its pages are not
+// built. Turn one to true, run the build, and that part of the site goes up.
+export const open = { theatre: false, library: false, wireless: false, rides: false };
+
+// ── Open now ────────────────────────────────────────────────────────────────
+// The rooms that were already up before the new front door. They keep their
+// addresses; this list is how a visitor finds them while the rest is built.
+export const rooms = [
+  { title: "Written On Me", line: "A short film. Watched by itself, in the dark.", href: "/writtenonme", go: "Watch" },
+  { title: "Save My Shorts", line: "A little picture house. Short films, danced in.", href: "/save-my-shorts", go: "Step in" },
+  { title: "No Agenda", line: "Four people arguing about Pipchi. LLM Larry too.", href: "/no-agenda", go: "Sit in" },
+  { title: "Thirty Minutes Away", line: "A podcast. One short story, read out loud, and the talk around it.", href: "/thirty-minutes-away", go: "Listen" },
+  { title: "3580", line: "Tallwood's record shop: music, videos, The Coat, Walt Is Here.", href: "/3580", go: "Browse" },
+  { title: "Found Universes", line: "Dr. Wally Boffin's three volumes: Italy, Brazil and Victorian lo-fi.", href: "/found-universes", go: "Open the door" },
+  { title: "The Keeper at Bellweather", line: "A crooked little town. The book and the film.", href: "/bellweather", go: "Visit" },
+  { title: "The Friends of George Washington's Father", line: "The next novel, in the works now. The room is set.", href: "/george-washingtons-father", go: "Step inside" },
+  { title: "Pipchi Park", line: "A little dark ride through the worlds. The poster is up.", href: "/park", go: "See the poster" },
+];
