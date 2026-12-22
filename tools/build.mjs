@@ -153,8 +153,11 @@ function poster(item, { label, meta } = {}) {
 <span class="meta">${esc(item.kind)}</span>
 </div>`;
 }
+// An empty shelf stays up, with its heading, so it is plain what is still to come.
 const wall = (items, cls = "", opts = () => ({})) =>
-  `<div class="wall ${cls}">\n${waiting(items).map((it, i) => poster(it, opts(it, i))).join("\n")}\n</div>`;
+  !waiting(items).length
+    ? `<p class="empty-shelf">Nothing on this shelf yet.</p>`
+    : `<div class="wall ${cls}">\n${waiting(items).map((it, i) => poster(it, opts(it, i))).join("\n")}\n</div>`;
 
 // ── The front door ──────────────────────────────────────────────────────────
 function frontDoor() {
@@ -243,7 +246,7 @@ ${marquee({
 ${wall(shows.nowShowing)}
 </section>
 
-<section class="band" aria-label="Trailer">
+${t ? `<section class="band" aria-label="Trailer">
 <div class="two">
 <div class="trailer${t.tall ? " tall" : ""}" ${playsFrom(t)}>
 <img src="${t.still}" alt="A still from the trailer for ${esc(t.title)}" loading="lazy">
@@ -261,7 +264,7 @@ ${t.film ? `<a class="btn" href="/watch/${t.film}">Watch the film</a>` : ""}
 <noscript><p class="when"><a href="${esc(elsewhere(t))}">Watch the trailer</a></p></noscript>
 </div>
 </div>
-</section>
+</section>` : ""}
 
 <section class="shelf after-band">
 <div class="shelf-head"><div>
@@ -625,7 +628,8 @@ function wirelessPage(feeds) {
     tma: feeds.tma || [],
     fallbackArt: "/images/thirty-minutes-away/cover.jpg",
   };
-  const songs = ["dial-it-up", "christmas-in-nairobi", "autumn-lasted-all-year-long", "wife-of-my-youth", "bleach"].map(film);
+  // Songs that also have a video in the Theatre. None at the moment; add slugs here as they come back.
+  const songs = [].filter((s) => films.some((f) => f.slug === s)).map(film);
   const tab = (n, s, h) => `<a href="${h}"><b>${n}</b><span>${s}</span></a>`;
   return `${head({
     title: "The Wireless: radio dramas, music and podcasts",
@@ -704,7 +708,7 @@ ${poster({ room: "/3580/3580", title: "3580", kind: "Album · 2012", still: "/im
 ${poster({ room: "/found-universes", title: "Found Universes", kind: "Dr. Wally Boffin · three volumes", still: "/images/found-universes/italy.jpg" })}
 ${poster({ room: "/3580", title: "The record shop", kind: "Tallwood's shop · more in the back", still: "/images/3580/3580-e1.jpg" })}
 </div>
-<div class="songs">
+${songs.length ? `<div class="songs">
 <h3>Songs you can also watch</h3>
 <ul class="rows">
 ${songs
@@ -716,7 +720,7 @@ ${songs
   )
   .join("\n")}
 </ul>
-</div>
+</div>` : ""}
 </section>
 
 <section class="shelf" id="podcasts" style="padding-bottom:72px">

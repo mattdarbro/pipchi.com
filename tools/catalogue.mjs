@@ -89,7 +89,6 @@ export const books = [
     links: [
       ["The book", "/bellweather"],
       ["Audiobook", "https://books.apple.com/us/audiobook/the-keeper-at-bellweather/id6839667735"],
-      ["The film", "/watch/bellweather"],
     ],
   },
   {

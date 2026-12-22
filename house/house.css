@@ -486,3 +486,6 @@ html:not(.js) .needs-js { display: none; }
 .wall > * { min-width: 0; }
 .poster .lettering, .poster .name { overflow-wrap: break-word; }
 @media (max-width: 460px) { .poster .art .lettering { font-size: 19px; padding: 40px 12px 12px; } .poster.soon .art { padding: 12px; } .poster.soon .art .lettering { padding: 0; } }
+
+/* A shelf with nothing on it yet: the heading stays, and the gap is plain to see. */
+.empty-shelf { border: 1px dashed var(--line); border-radius: 6px; padding: 28px 24px; color: var(--ash); font-size: 16px; }

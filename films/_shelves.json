@@ -1,11 +1,6 @@
 {
   "shows": {
     "nowShowing": [
-      "bellweather",
-      "the-muster-bell",
-      "otto-at-the-cinema",
-      "puppy-saves-the-night",
-      "autumn-lasted-all-year-long",
       {
         "room": "/writtenonme",
         "title": "Written On Me",
@@ -13,20 +8,7 @@
         "still": "/images/writtenonme/hero-watching-room.jpg"
       }
     ],
-    "trailer": {
-      "youtube": "GRrsm_i3dmg",
-      "tall": true,
-      "still": "/images/house/films/the-restoration-wing.jpg",
-      "title": "The Restoration Wing",
-      "blurb": "In a city where the sick are healed by looking at art, three outcasts who patched themselves together with scrap break into the gallery to ruin its opening night.",
-      "when": "Coming to the theatre in early 2027"
-    },
-    "thursday": [
-      "christmas-in-nairobi",
-      "dial-it-up",
-      "wife-of-my-youth",
-      "bleach"
-    ]
+    "thursday": []
   },
   "shorts": {
     "series": [
@@ -88,8 +70,6 @@
         "pill": "On the bench"
       }
     ],
-    "explainers": [
-      "matt-vs-laptop"
-    ]
+    "explainers": []
   }
 }
