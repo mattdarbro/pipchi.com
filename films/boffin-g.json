@@ -1,6 +1,6 @@
 {
   "title": "Boffin G",
-  "kind": "Music Video",
+  "kind": "Short Film",
   "seconds": 104,
   "mp4": "https://music.pipchi.com/FoundUniverses/boffin-g.mp4",
   "still": "/images/found-universes/boffin-g.jpg",
@@ -12,7 +12,12 @@
       "says": "I don't invent them. I find them."
     }
   ],
-  "genre": "Found Universes",
+  "next": {
+    "slug": "found-universes-italy",
+    "by": "Dr. Wally Boffin",
+    "line": "The first door I opened gave onto a 1950s somewhere."
+  },
+  "genre": "playful, Found Universes",
   "width": 1920,
   "height": 1080
 }
