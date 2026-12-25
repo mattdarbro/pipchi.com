@@ -39,12 +39,12 @@ Goes with: bellweather
 When: Coming early 2027
 ```
 
-- **Shelves:** Now showing, Coming attractions, Music Videos, No Agenda, As Is, Detours, Explainers, The making of.
+- **Shelves:** Now showing, Coming attractions, Music Videos, No Agenda, As Is, Dr. Rhythm, Detours, Explainers, The making of.
 - **Comment** can appear several times, one line per character.
 - **Youtube** is only a record of where else the film is. The page plays our own copy.
 - **Goes with** is for a making-of: it names the film it is about.
 - **Explainers** and **The making of** both hang on one shelf at the foot of the Shows page, “From the workbench”. Use `Kind: Maker Video`. The shelf is hidden until there is a film on it.
-- **Wander** (`/theatre/wander`) plays tall films full screen, one after another. Every film there has one home: a series (No Agenda, As Is) or **Detours**, for stories that stand alone. Use `Kind: Microstory`, or `Kind: Loop` for a short moody one that should repeat. **Get Lost** shuffles everything by itself. **Moods** are put together by hand in `films/_shelves.json` under `shorts.moods`: `{ "title": "Rain", "line": "...", "items": ["slug", "slug"] }`. A series marked `inOrder` only offers its first episode to Get Lost.
+- **Wander** (`/theatre/wander`) plays tall films full screen, one after another. Every film there has one home: a series (No Agenda, As Is, Dr. Rhythm) or **Detours**, for stories that stand alone. Use `Kind: Microstory`, or `Kind: Loop` for a short moody one that should repeat. **Get Lost** shuffles everything by itself. **Moods** are put together by hand in `films/_shelves.json` under `shorts.moods`: `{ "title": "Rain", "line": "...", "items": ["slug", "slug"] }`. A series marked `inOrder` only offers its first episode to Get Lost.
 - **When** is for a trailer: it shows under the poster and on the trailer's page.
 - Genre, Style and World are kept but not shown yet.
 
@@ -77,7 +77,7 @@ What it keeps to:
 - `publish` refuses a folder that was never previewed, or that changed after its preview.
 - Nothing is ever deleted from R2 or YouTube.
 
-A new film goes first on its shelf. Episodes of a series (No Agenda, As Is) go last, in order. To change the order, edit `films/_shelves.json`.
+A new film goes first on its shelf. Episodes of a series (No Agenda, As Is, Dr. Rhythm) go last, in order. To change the order, edit `films/_shelves.json`.
 
 ## Not done by the command
 

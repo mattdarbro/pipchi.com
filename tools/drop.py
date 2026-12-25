@@ -81,11 +81,12 @@ SHELVES = {
     "music videos": (("shows", "musicVideos"), "2:3", True),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
+    "dr. rhythm": (("series", "Dr. Rhythm"), "9:16", False),
     "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Coming attractions, Music Videos, No Agenda, As Is, Detours, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Music Videos, No Agenda, As Is, Dr. Rhythm, Detours, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -621,9 +622,15 @@ def upload(local: Path, key: str) -> str:
     # Can the public reach it, and can a player skip through it?
     req = urllib.request.Request(url, headers={"Range": "bytes=0-1023", "User-Agent": "pipchi-drop/1.0"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            if r.status != 206:
-                raise Stop(f"{url} answers, but not in pieces (status {r.status}), so skipping through the film would not work.")
+        # Straight after a very big upload the first answer can be the whole file (200). It settles in seconds.
+        for wait in (3, 10, 20, 0):
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status = r.status
+            if status == 206:
+                break
+            time.sleep(wait)
+        else:
+            raise Stop(f"{url} answers, but not in pieces (status {status}), so skipping through the film would not work.")
     except urllib.error.URLError as e:
         raise Stop(f"The file is on R2 but {url} is not reachable from outside: {e}")
     return url
