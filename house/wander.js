@@ -48,6 +48,13 @@
   var piece = function () { return data.pieces[order[at]]; };
   var text = function (sel, words) { $(sel).textContent = words; };
 
+  // An arrow with nowhere to go is not shown. If it was the one in use, the keys still work.
+  var arrow = function (sel, on) {
+    var b = $(sel);
+    if (!on && doc.activeElement === b) box.focus({ preventScroll: true });
+    b.classList.toggle('gone', !on);
+  };
+
   var fillInfo = function () {
     var p = piece(), home = p.home && data.wanders[p.home];
     text('.w-info h2', p.title); text('.w-meta', p.meta); text('.w-blurb', p.blurb);
@@ -69,7 +76,7 @@
     video.loop = !!p.loop; video.src = p.mp4; video.setAttribute('aria-label', p.title);
     where.textContent = data.wanders[key].title + ' · ' + (at + 1) + ' of ' + order.length;
     text('.w-now', p.title);
-    $('.w-btn-prev').disabled = at === 0;
+    arrow('.w-btn-prev', at > 0); arrow('.w-btn-next', at + 1 < order.length);
     fillInfo();
     slide.style.transition = 'none'; slide.style.transform = '';
     if (dir && !calm.matches) {

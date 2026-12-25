@@ -521,15 +521,16 @@ html.wandering { overflow: hidden; }
 .w-top button, .w-foot button { pointer-events: auto; }
 .w-where { font-size: 14px; color: var(--ivory); }
 .w-now { font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.2; min-width: 0; overflow-wrap: break-word; }
-.w-buttons { display: flex; gap: 10px; flex: none; }
+.w-buttons { display: flex; align-items: flex-end; gap: 10px; flex: none; }
 .wander .w-round {
   display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; flex: none;
   border: 1.5px solid rgba(243, 241, 236, .5); border-radius: 999px; background: rgba(14, 14, 15, .6); color: var(--ivory); cursor: pointer;
 }
 .wander .w-round:hover { border-color: #FFFFFF; }
-.wander .w-round:disabled { opacity: .35; cursor: default; }
-.wander .w-btn-next { background: var(--ivory); color: var(--night); }
-@media (hover: none) and (pointer: coarse) { .wander .w-btn-prev { display: none; } }
+/* Up over down. An arrow is only there when there is somewhere to go; the other one keeps its place. */
+.w-arrows { display: flex; flex-direction: column; gap: 10px; }
+.wander:not(.quiet) .w-arrows { pointer-events: auto; }
+.wander .w-arrows .gone { visibility: hidden; }
 .w-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 3px; background: rgba(243, 241, 236, .2); }
 .w-bar i { display: block; width: 0; height: 100%; background: var(--ivory); }
 .wander.quiet .w-top, .wander.quiet .w-foot { opacity: 0; }

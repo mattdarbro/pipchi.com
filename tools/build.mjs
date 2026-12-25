@@ -385,8 +385,7 @@ ${foot}
 <div class="w-top"><span class="w-where"></span>${round("w-btn-close", "Leave", "M6 6l12 12M18 6L6 18")}</div>
 <div class="w-foot"><span class="w-now" aria-live="polite"></span><span class="w-buttons">
 ${round("w-btn-info", "About this one", "M12 11v6M12 7.2v.1M21 12a9 9 0 11-18 0 9 9 0 0118 0z", ' aria-expanded="false"')}
-${round("w-btn-prev", "The one before", "M6 15l6-6 6 6")}
-${round("w-btn-next", "Next", "M6 9l6 6 6-6")}
+<span class="w-arrows">${round("w-btn-prev", "The one before", "M6 15l6-6 6 6")}${round("w-btn-next", "Next", "M6 9l6 6 6-6")}</span>
 </span></div>
 <button type="button" class="w-round w-begin" aria-label="Play" hidden>${icon(I.play, { size: 40, fill: true })}</button>
 <div class="w-end" hidden><h2></h2><p></p>
