@@ -1,6 +1,7 @@
 {
   "shows": {
     "nowShowing": [
+      "the-keeper-at-bellweather",
       "the-haunted-synthesizer-situation",
       "bunkhouse-9",
       "stained-glass",
@@ -42,7 +43,11 @@
       {
         "title": "Dr. Rhythm",
         "line": "An old robot, a tabby cat, and a world that keeps moving on. Start at one.",
-        "items": []
+        "items": [
+          "a-robot-a-cat-and-a-dream",
+          "900-dollar-ram",
+          "robots-bad-dream"
+        ]
       }
     ],
     "soon": [
