@@ -77,6 +77,7 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 # shelf name as Matt writes it -> (where it lives in _shelves.json, poster shape, newest goes first?)
 SHELVES = {
     "now showing": (("shows", "nowShowing"), "2:3", True),
+    "coming attractions": (("shows", "attractions"), "2:3", True),
     "thursday night videos": (("shows", "thursday"), "2:3", True),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
@@ -84,7 +85,7 @@ SHELVES = {
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -93,10 +94,10 @@ TEXT_KEYS = {
     "title": "title", "kind": "kind", "shelf": "shelf", "blurb": "blurb", "credits": "credits",
     "note": "note", "next": "next", "next by": "next_by", "next line": "next_line",
     "comment": "comment", "genre": "genre", "style": "style", "world": "world",
-    "youtube": "youtube", "goes with": "goes_with", "episode": "episode",
+    "youtube": "youtube", "goes with": "goes_with", "when": "when", "episode": "episode",
 }
 KEY_ORDER = [
-    "title", "kind", "seconds", "tall", "mp4", "youtube", "still", "card", "poster", "captions", "trailer",
+    "title", "kind", "when", "seconds", "tall", "mp4", "youtube", "still", "card", "poster", "captions", "trailer",
     "blurb", "credits", "note", "makingOf", "souvenir", "comments", "next",
     "genre", "style", "world", "width", "height", "version",
 ]
@@ -270,7 +271,7 @@ def parse_text(path: Path, problems: list, warnings: list) -> dict:
                 out[k][i] = (out[k][i] + " " + line.strip()).strip()
         else:
             word = m.group(1).strip() if m else line.strip()[:30]
-            warnings.append(f"film.txt line {n}: I don't know what “{word}” is, so I left it out. The lines I know: Title, Kind, Shelf, Blurb, Credits, Note, Next, Next by, Next line, Comment, Genre, Style, World, Youtube, Goes with.")
+            warnings.append(f"film.txt line {n}: I don't know what “{word}” is, so I left it out. The lines I know: Title, Kind, Shelf, Blurb, Credits, Note, Next, Next by, Next line, Comment, Genre, Style, World, Youtube, Goes with, When.")
     return out
 
 
@@ -455,7 +456,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
     if "captions" in by:
         C.append("Add captions")
     if not plan["new"]:
-        named = [k for k in ("title", "kind", "blurb", "credits", "note", "next", "genre", "style", "world", "youtube") if text.get(k)]
+        named = [k for k in ("title", "kind", "when", "blurb", "credits", "note", "next", "genre", "style", "world", "youtube") if text.get(k)]
         if text["comment"]:
             named.append("comments")
         if named:
@@ -686,7 +687,7 @@ def prepare(plan: dict, films: dict) -> dict:
         S["trailer"] = upload(out, f"{PREFIX}{slug}/trailer.{h}.mp4")
 
     t = plan["text"]
-    for k in ("title", "kind", "blurb", "note", "genre", "style", "world", "youtube"):
+    for k in ("title", "kind", "when", "blurb", "note", "genre", "style", "world", "youtube"):
         if t.get(k):
             S[k] = t[k]
     if t.get("credits"):

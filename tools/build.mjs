@@ -39,8 +39,10 @@ const stamp = (s) => {
 // A "coming soon" card leaves by itself once the real thing is on a shelf:
 // a film with the same title, or a series with the same title and an episode in it.
 const same = (s = "") => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// A trailer is not the real thing: it doesn't count as its show having arrived.
+const isTrailer = (f) => same(f.kind) === "trailer";
 const arrived = new Set([
-  ...films.map((f) => same(f.title)),
+  ...films.filter((f) => !isTrailer(f)).map((f) => same(f.title)),
   ...shorts.series.filter((s) => s.items.length).map((s) => same(s.title)),
 ]);
 const waiting = (items) => items.filter((it) => typeof it === "string" || !it.soon && !it.pill || !arrived.has(same(it.title)));
@@ -136,7 +138,7 @@ function poster(item, { label, meta } = {}) {
     return `<a class="poster" href="/watch/${f.slug}">
 <span class="art">${art}</span>
 <span class="name">${esc(f.title)}</span>
-<span class="meta">${esc(meta || `${f.kind} · ${runtime(f.seconds)}`)}</span>
+<span class="meta">${esc(meta || (isTrailer(f) && f.when ? `${f.kind} · ${f.when}` : "") || `${f.kind} · ${runtime(f.seconds)}`)}</span>
 </a>`;
   }
   if (item.room) {
@@ -221,8 +223,13 @@ ${moods(tab)}
 ${places("Theatre")}
 </header>`;
 
+// Thursday Night Videos is off the Shows page for now. Set to true to bring the shelf back.
+const THURSDAY_OPEN = false;
+
 function showsPage() {
   const t = shows.trailer;
+  // Trailers for what is still being made. One leaves by itself when a film with the same title is on the site.
+  const attractions = (shows.attractions || []).filter((slug) => !arrived.has(same(film(slug).title)));
   return `${head({
     title: "Tonight at Pipchi: the Theatre",
     description: "Pick a poster and the lights go down. One tap, and the film begins.",
@@ -245,7 +252,15 @@ ${marquee({
 <h2>Now showing</h2>
 ${wall(shows.nowShowing)}
 </section>
-
+${attractions.length ? `
+<section class="shelf">
+<div class="shelf-head"><div>
+<h2>Coming attractions</h2>
+<p>Still being made. Have a peek.</p>
+</div></div>
+${wall(attractions)}
+</section>
+` : ""}
 ${t ? `<section class="band" aria-label="Trailer">
 <div class="two">
 <div class="trailer${t.tall ? " tall" : ""}" ${playsFrom(t)}>
@@ -266,13 +281,13 @@ ${t.film ? `<a class="btn" href="/watch/${t.film}">Watch the film</a>` : ""}
 </div>
 </section>` : ""}
 
-<section class="shelf after-band">
+${THURSDAY_OPEN ? `<section class="shelf after-band">
 <div class="shelf-head"><div>
 <h2>Thursday Night Videos</h2>
 <p>Music videos. A song, a picture, and you're out in four minutes.</p>
 </div></div>
 ${wall(shows.thursday)}
-</section>
+</section>` : ""}
 ${thatsAll({ big: "That's tonight's programme.", line: "Nothing more to scroll. Pick a poster, or wander back out to the Park.", href: "/", label: "Back to the Park" })}
 </main>
 ${foot}
@@ -422,7 +437,7 @@ ${f.souvenir.image ? `<img src="${f.souvenir.image}" alt="" loading="lazy">` : "
   ].filter(Boolean);
 
   return `${head({
-    title: `${f.title}: a Pipchi production`,
+    title: isTrailer(f) ? `${f.title} (trailer), a Pipchi production` : `${f.title}: a Pipchi production`,
     description: f.blurb,
     path: `/watch/${f.slug}`,
     image: f.card || still(f),
@@ -456,7 +471,7 @@ ${f.mp4 && f.captions ? `<button type="button" class="round words" aria-label="T
 <div>
 <p class="kicker">A Pipchi Production</p>
 <h1>${esc(f.title)}</h1>
-<p class="kind">${esc(f.kind)} · ${runtime(f.seconds)}</p>
+<p class="kind">${esc(f.kind)} · ${runtime(f.seconds)}${f.when ? ` · ${esc(f.when)}` : ""}</p>
 </div>
 <p class="needs-js">The credits and a word from the characters open when the film ends. <button type="button" class="see-ending">See the ending</button></p>
 </div>
@@ -770,7 +785,7 @@ for (const f of films) {
   if (f.makingOf) film(f.makingOf);
   if (!f.mp4 && !f.youtube) throw new Error(`"${f.slug}" has nowhere to play from: it needs an mp4 or a youtube id`);
 }
-for (const slug of [...shows.nowShowing, ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...maker.explainers, ...maker.makingOf])
+for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...maker.explainers, ...maker.makingOf])
   if (typeof slug === "string") film(slug);
 
 let feeds = {};

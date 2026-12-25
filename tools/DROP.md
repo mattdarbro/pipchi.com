@@ -36,13 +36,19 @@ Style: black and white
 World: Pipchi Stories
 Youtube: ZwuuvJCXtQc
 Goes with: bellweather
+When: Coming early 2027
 ```
 
-- **Shelves:** Now showing, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of.
+- **Shelves:** Now showing, Coming attractions, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of.
 - **Comment** can appear several times, one line per character.
 - **Youtube** is only a record of where else the film is. The page plays our own copy.
 - **Goes with** is for a making-of: it names the film it is about.
+- **When** is for a trailer: it shows under the poster and on the trailer's page.
 - Genre, Style and World are kept but not shown yet.
+
+**A trailer for something still being made** is a folder of its own ending in `-trailer`, like `little-folk-big-country-trailer`, so the show's own address stays free. The trailer is `film.mp4`, with `Kind: Trailer`, `Shelf: Coming attractions` and the show's own title. It leaves the shelf by itself when a film with the same title goes up; its page stays. The shelf is hidden when it is empty.
+
+**Thursday Night Videos is switched off** for now (`THURSDAY_OPEN` in `tools/build.mjs`): a film put there gets its page but is not on the Shows page.
 
 **Changing a film that is already up:** the folder holds only what is changing. A folder called `bellweather` with just `poster.png` in it swaps the poster and touches nothing else. A `film.txt` with only a `Blurb:` line changes only the blurb.
 
