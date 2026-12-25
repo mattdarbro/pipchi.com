@@ -520,11 +520,6 @@ html:not(.js) .needs-js { display: none; }
 .signup .small { font-size: 14px; color: var(--soft); }
 .signup .small a { text-underline-offset: 4px; }
 
-.open-now { padding: 0 5% 96px; display: flex; flex-direction: column; gap: 24px; }
-.open-now .rows { max-width: 900px; }
-.open-now .where-head.sub { margin-top: 28px; }
-.open-now h3 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.2; }
-.open-now .ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 /* ── Wander ────────────────────────────────────────────────────────────── */
 .get-lost {

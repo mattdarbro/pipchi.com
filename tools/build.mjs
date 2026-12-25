@@ -14,7 +14,7 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { films, shows, shorts, maker, books, desk, open, rooms } from "./catalogue.mjs";
+import { films, shows, shorts, maker, books, desk, open } from "./catalogue.mjs";
 import { buildFeeds } from "../api/feeds.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -187,7 +187,6 @@ ${addr ? `<span class="addr">${addr}</span>` : ""}
   const anyOpen = open.theatre || open.library || open.wireless;
   const allOpen = open.theatre && open.library && open.wireless && open.rides;
   const nav = [open.theatre && `<a href="/theatre">The Theatre</a>`, open.library && `<a href="/library">The Library</a>`, open.wireless && `<a href="/wireless">The Wireless</a>`].filter(Boolean).join("");
-  const outside = (h) => (/^https?:/.test(h) ? ' rel="noopener"' : "");
   return `${head({
     title: "Pipchi Park: strange and beautiful worlds",
     description: "Step inside. Every corner of the park opens on a world we made, and every visit has an ending.",
@@ -207,7 +206,7 @@ ${nav ? `<nav class="places" aria-label="Places in the park">${nav}</nav>` : ""}
 <p class="lede">${allOpen ? "Step inside. Every corner of the park opens on a world we made, and every visit has an ending." : "A small park of worlds we made: films, books, radio dramas and songs. The doors are going up one at a time."}</p>
 <div class="btns">
 ${allOpen ? `<a class="btn" href="#places">Come in</a>` : `<a class="btn" href="#letter">Tell me when a door opens</a>`}
-${open.theatre ? `<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>` : `<a class="btn ghost" href="#open-now" style="border-color:#F3F1EC">See what's open now</a>`}
+${open.theatre ? `<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>` : ""}
 </div>
 </div>
 <img src="/images/house/bumper-park.jpg" alt="The Pipchi bumper: a city skyline with a heart, paintbrushes, gears, an atom, two cars on a ramp and glowing light bulbs" width="1280" height="720">
@@ -241,28 +240,6 @@ ${sign({ id: "books", href: "/library", glyph: I.book, name: "The Library", what
 ${sign({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio dramas, music and podcasts. Close your eyes and let the sound do the pictures.", go: "Tune in", isOpen: open.wireless })}
 ${sign({ href: "https://park.pipchi.com", glyph: I.compass, name: "The Rides", what: "Stroll or ride through the worlds: Dr Boffin's Gallery, Victorian Lo-fi, the Italian Postcard, the Brazilian Diorama.", go: "Walk the park", addr: "park.pipchi.com", isOpen: open.rides })}
 </div>
-</section>
-
-<section class="open-now" id="open-now">
-<div class="where-head">
-<h2>Open now</h2>
-<p>These rooms are already up. Each is a small world with its own look.</p>
-</div>
-<ul class="rows">
-${rooms.map((r) => `<li>
-<span class="what"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>
-<a href="${r.href}">${esc(r.go)}</a>
-</li>`).join("\n")}
-</ul>
-${open.library ? "" : `<div class="where-head sub">
-<h3>Books on the shelf</h3>
-</div>
-<ul class="rows">
-${books.map((k) => `<li>
-<span class="what"><b>${esc(k.title)}</b><span>${esc(k.line.replace(/ · goes with the film Bellweather/, ""))}</span></span>
-<span class="ways">${k.links.map(([n, h]) => `<a href="${h}"${outside(h)}>${esc(n)}</a>`).join("")}</span>
-</li>`).join("\n")}
-</ul>`}
 </section>
 </main>
 ${foot}
