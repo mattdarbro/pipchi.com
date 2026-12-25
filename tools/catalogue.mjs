@@ -27,7 +27,7 @@
  *   trailer   the film's trailer on R2
  *   credits   [["Music", "Little Crooked Town"]]
  *   note      the maker's note, two or three sentences in Matt's voice
- *   makingOf  slug of the making-of film on the Maker tab
+ *   makingOf  slug of the making-of film (From the workbench, on Shows)
  *   souvenir  { kind, text, cta, href, image }  one small thing to take home
  *   comments  [{ who, from, says }]  a word from the characters
  *   next      { slug, by, line }  the ONE recommendation
@@ -114,13 +114,12 @@ export const desk = [
 // ── Which doors are open ────────────────────────────────────────────────────
 // A closed door shows on the front page as "Coming soon" and its pages are not
 // built. Turn one to true, run the build, and that part of the site goes up.
-export const open = { theatre: false, library: false, wireless: false, rides: false };
+export const open = { theatre: true, library: false, wireless: false, rides: false };
 
 // ── Open now ────────────────────────────────────────────────────────────────
 // The rooms that were already up before the new front door. They keep their
 // addresses; this list is how a visitor finds them while the rest is built.
 export const rooms = [
-  { title: "Written On Me", line: "A short film. Watched by itself, in the dark.", href: "/writtenonme", go: "Watch" },
   { title: "Save My Shorts", line: "A little picture house. Short films, danced in.", href: "/save-my-shorts", go: "Step in" },
   { title: "No Agenda", line: "Four people arguing about Pipchi. LLM Larry too.", href: "/no-agenda", go: "Sit in" },
   { title: "Thirty Minutes Away", line: "A podcast. One short story, read out loud, and the talk around it.", href: "/thirty-minutes-away", go: "Listen" },

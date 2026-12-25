@@ -77,14 +77,15 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 # shelf name as Matt writes it -> (where it lives in _shelves.json, poster shape, newest goes first?)
 SHELVES = {
     "now showing": (("shows", "nowShowing"), "2:3", True),
-    "thursday night videos": (("shows", "thursday"), "2:3", True),
+    "coming attractions": (("shows", "attractions"), "2:3", True),
+    "music videos": (("shows", "musicVideos"), "2:3", True),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
-    "one-offs": (("shorts", "oneOffs"), "9:16", True),
+    "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Music Videos, No Agenda, As Is, Detours, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -93,10 +94,10 @@ TEXT_KEYS = {
     "title": "title", "kind": "kind", "shelf": "shelf", "blurb": "blurb", "credits": "credits",
     "note": "note", "next": "next", "next by": "next_by", "next line": "next_line",
     "comment": "comment", "genre": "genre", "style": "style", "world": "world",
-    "youtube": "youtube", "goes with": "goes_with", "episode": "episode",
+    "youtube": "youtube", "goes with": "goes_with", "when": "when", "episode": "episode",
 }
 KEY_ORDER = [
-    "title", "kind", "seconds", "tall", "mp4", "youtube", "still", "card", "poster", "captions", "trailer",
+    "title", "kind", "when", "seconds", "tall", "mp4", "youtube", "still", "card", "poster", "captions", "trailer",
     "blurb", "credits", "note", "makingOf", "souvenir", "comments", "next",
     "genre", "style", "world", "width", "height", "version",
 ]
@@ -270,7 +271,7 @@ def parse_text(path: Path, problems: list, warnings: list) -> dict:
                 out[k][i] = (out[k][i] + " " + line.strip()).strip()
         else:
             word = m.group(1).strip() if m else line.strip()[:30]
-            warnings.append(f"film.txt line {n}: I don't know what “{word}” is, so I left it out. The lines I know: Title, Kind, Shelf, Blurb, Credits, Note, Next, Next by, Next line, Comment, Genre, Style, World, Youtube, Goes with.")
+            warnings.append(f"film.txt line {n}: I don't know what “{word}” is, so I left it out. The lines I know: Title, Kind, Shelf, Blurb, Credits, Note, Next, Next by, Next line, Comment, Genre, Style, World, Youtube, Goes with, When.")
     return out
 
 
@@ -357,6 +358,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
     shelf = None
     if text.get("shelf"):
         shelf = text["shelf"].strip().lower()
+        shelf = {"one-offs": "detours", "thursday night videos": "music videos"}.get(shelf, shelf)  # the old names still work
         if shelf not in SHELVES:
             P.append(f"I don't know the shelf “{text['shelf']}”. The shelves are: {SHELF_NAMES}.")
             shelf = None
@@ -376,7 +378,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
                 W.append(f"“{by['film'].name}” has no sound. If that is on purpose, carry on.")
             tall = facts["height"] > facts["width"]
             if shape == "9:16" and not tall:
-                W.append(f"{T} is going on a Shorts shelf, which hangs tall posters, but the film itself is wide. That is allowed (Table 12 is the same).")
+                W.append(f"{T} is going on a Wander shelf, which hangs tall posters, but the film itself is wide. It will look small on a phone. Now showing may suit it better.")
             if shape in ("2:3", "16:9") and tall and shelf:
                 W.append(f"{T} is a tall film going on the “{pretty_shelf(shelf)}” shelf, which is mostly wide films. Check that is the shelf you meant.")
     if "trailer" in by:
@@ -455,7 +457,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
     if "captions" in by:
         C.append("Add captions")
     if not plan["new"]:
-        named = [k for k in ("title", "kind", "blurb", "credits", "note", "next", "genre", "style", "world", "youtube") if text.get(k)]
+        named = [k for k in ("title", "kind", "when", "blurb", "credits", "note", "next", "genre", "style", "world", "youtube") if text.get(k)]
         if text["comment"]:
             named.append("comments")
         if named:
@@ -686,7 +688,7 @@ def prepare(plan: dict, films: dict) -> dict:
         S["trailer"] = upload(out, f"{PREFIX}{slug}/trailer.{h}.mp4")
 
     t = plan["text"]
-    for k in ("title", "kind", "blurb", "note", "genre", "style", "world", "youtube"):
+    for k in ("title", "kind", "when", "blurb", "note", "genre", "style", "world", "youtube"):
         if t.get(k):
             S[k] = t[k]
     if t.get("credits"):
@@ -760,7 +762,8 @@ def apply(prep: dict, branch: str, message: str):
         write_json(ppath, ordered(parent))
     write_json(spath, shelves)
 
-    before = (REPO / "wireless" / "index.html").read_text(encoding="utf-8")
+    radio = REPO / "wireless" / "index.html"  # there is no such page while the Wireless is closed
+    before = radio.read_text(encoding="utf-8") if radio.exists() else None
     r = run(["node", "tools/build.mjs"], cwd=REPO, check=False)
     if r.returncode != 0:
         git("checkout", "--quiet", "--force", "-B", branch, base_ref())
@@ -768,7 +771,7 @@ def apply(prep: dict, branch: str, message: str):
         raise Stop(f"The site would not build with this folder in it, so nothing was changed:\n{(r.stderr or r.stdout).strip()[-600:]}")
     # The build also refreshes the podcast list on the Wireless. That is not this folder's business.
     strip = lambda html: re.sub(r'<script type="application/json" id="wireless-data">.*?</script>', "", html, flags=re.S)
-    if strip(before) == strip((REPO / "wireless" / "index.html").read_text(encoding="utf-8")):
+    if before is not None and strip(before) == strip(radio.read_text(encoding="utf-8")):
         git("checkout", "--quiet", "--", "wireless/index.html")
     git("add", "-A")
     if git("diff", "--cached", "--quiet", check=False).returncode == 0:
@@ -931,7 +934,7 @@ def cmd_preview(args):
             for c in plan["changes"]:
                 say(f"   • {c}")
             if url:
-                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/shorts", "16:9": "/theatre/maker"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
+                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/wander", "16:9": "/theatre"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
                 say(f"   PREVIEW  {url}/watch/{slug}")
                 say(f"   SHELF    {url}{shelf_page}")
             else:

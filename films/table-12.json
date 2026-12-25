@@ -1,10 +1,11 @@
 {
   "title": "Table 12",
-  "kind": "Short",
+  "kind": "Short Film",
   "seconds": 234,
   "mp4": "https://music.pipchi.com/SMS/table-12.mp4",
   "still": "/images/save-my-shorts/table-12.jpg",
-  "blurb": "A woman in burgundy walks the length of a grand dining room toward one reserved table.",
+  "blurb": "For years she never let anyone sit at Table 12. On the day she retires, she finally books it for herself.",
+  "note": "It's a triptych about retirement. I'm still not certain whether it's a comedy or a statement about what retirement feels like.",
   "comments": [
     {
       "who": "Pirou",
@@ -13,8 +14,9 @@
     }
   ],
   "next": {
-    "slug": "a-door-that-remembers",
+    "slug": "the-wrong-key",
     "by": "Pirou",
     "line": "Three doors in a row. None of them are exits."
-  }
+  },
+  "genre": "bittersweet, comedy, retirement"
 }

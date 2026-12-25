@@ -10,7 +10,7 @@ Open the `drop` share on falcon and go into **Pipchi Drop**. Make one folder per
 Pipchi Drop/
   otto-at-the-cinema/
     film.mp4        or .mov, any size
-    poster.png      2:3 for Shows, 9:16 for Shorts, 16:9 for Maker
+    poster.png      2:3 for Shows, 9:16 for Wander, 16:9 for Maker Videos
     film.txt        the details, below
     still.jpg       optional, 16:9, for link previews
     trailer.mp4     optional
@@ -36,13 +36,19 @@ Style: black and white
 World: Pipchi Stories
 Youtube: ZwuuvJCXtQc
 Goes with: bellweather
+When: Coming early 2027
 ```
 
-- **Shelves:** Now showing, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of.
+- **Shelves:** Now showing, Coming attractions, Music Videos, No Agenda, As Is, Detours, Explainers, The making of.
 - **Comment** can appear several times, one line per character.
 - **Youtube** is only a record of where else the film is. The page plays our own copy.
 - **Goes with** is for a making-of: it names the film it is about.
+- **Explainers** and **The making of** both hang on one shelf at the foot of the Shows page, “From the workbench”. Use `Kind: Maker Video`. The shelf is hidden until there is a film on it.
+- **Wander** (`/theatre/wander`) plays tall films full screen, one after another. Every film there has one home: a series (No Agenda, As Is) or **Detours**, for stories that stand alone. Use `Kind: Microstory`, or `Kind: Loop` for a short moody one that should repeat. **Get Lost** shuffles everything by itself. **Moods** are put together by hand in `films/_shelves.json` under `shorts.moods`: `{ "title": "Rain", "line": "...", "items": ["slug", "slug"] }`. A series marked `inOrder` only offers its first episode to Get Lost.
+- **When** is for a trailer: it shows under the poster and on the trailer's page.
 - Genre, Style and World are kept but not shown yet.
+
+**A trailer for something still being made** is a folder of its own ending in `-trailer`, like `little-folk-big-country-trailer`, so the show's own address stays free. The trailer is `film.mp4`, with `Kind: Trailer`, `Shelf: Coming attractions` and the show's own title. It leaves the shelf by itself when a film with the same title goes up; its page stays. The shelf is hidden when it is empty.
 
 **Changing a film that is already up:** the folder holds only what is changing. A folder called `bellweather` with just `poster.png` in it swaps the poster and touches nothing else. A `film.txt` with only a `Blurb:` line changes only the blurb.
 

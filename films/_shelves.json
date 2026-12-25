@@ -1,24 +1,30 @@
 {
   "shows": {
     "nowShowing": [
-      {
-        "room": "/writtenonme",
-        "title": "Written On Me",
-        "kind": "Short film · its own room",
-        "still": "/images/writtenonme/hero-watching-room.jpg"
-      }
+      "stained-glass",
+      "otto-at-the-cinema",
+      "the-call",
+      "the-wrong-key",
+      "table-12",
+      "universe-speaks-in-color",
+      "boffin-g"
     ],
-    "thursday": []
+    "attractions": [
+      "little-folk-big-country-trailer"
+    ],
+    "musicVideos": [
+      "found-universes-italy",
+      "found-universes-brazil",
+      "found-universes-victorian-lofi",
+      "paper-cutouts",
+      "autumn"
+    ]
   },
   "shorts": {
     "series": [
       {
         "title": "No Agenda",
         "line": "Four people arguing about Pipchi, and LLM Larry too. Start at one.",
-        "all": {
-          "href": "/no-agenda",
-          "label": "All the episodes, in order"
-        },
         "items": [
           "annie-vs-old-guys-rule",
           "llm-larry-vs-the-vending-machine",
@@ -27,27 +33,23 @@
       },
       {
         "title": "As Is",
-        "line": "A micro drama, told in small episodes. Start at one.",
-        "items": []
+        "line": "A microdrama, told in small episodes. Start at one.",
+        "items": [],
+        "inOrder": true
       }
     ],
     "soon": [
       {
         "title": "As Is",
-        "kind": "A micro drama told in about forty small episodes",
+        "kind": "A microdrama in about forty small episodes",
         "pill": "Being made"
       }
     ],
     "oneOffs": [
       "intentionally-wrong-machines",
-      "he-stopped-drawing",
-      "table-12",
-      "a-door-that-remembers"
+      "he-stopped-drawing"
     ],
-    "oneOffsAll": {
-      "href": "/save-my-shorts",
-      "label": "More at Pirou's picture house"
-    }
+    "moods": []
   },
   "maker": {
     "makingOf": [
