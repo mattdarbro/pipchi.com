@@ -27,7 +27,7 @@
  *   trailer   the film's trailer on R2
  *   credits   [["Music", "Little Crooked Town"]]
  *   note      the maker's note, two or three sentences in Matt's voice
- *   makingOf  slug of the making-of film on the Maker tab
+ *   makingOf  slug of the making-of film (From the workbench, on Shows)
  *   souvenir  { kind, text, cta, href, image }  one small thing to take home
  *   comments  [{ who, from, says }]  a word from the characters
  *   next      { slug, by, line }  the ONE recommendation

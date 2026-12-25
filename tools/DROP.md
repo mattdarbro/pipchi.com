@@ -10,7 +10,7 @@ Open the `drop` share on falcon and go into **Pipchi Drop**. Make one folder per
 Pipchi Drop/
   otto-at-the-cinema/
     film.mp4        or .mov, any size
-    poster.png      2:3 for Shows, 9:16 for Shorts, 16:9 for Maker
+    poster.png      2:3 for Shows, 9:16 for Shorts, 16:9 for Maker Videos
     film.txt        the details, below
     still.jpg       optional, 16:9, for link previews
     trailer.mp4     optional
@@ -43,6 +43,7 @@ When: Coming early 2027
 - **Comment** can appear several times, one line per character.
 - **Youtube** is only a record of where else the film is. The page plays our own copy.
 - **Goes with** is for a making-of: it names the film it is about.
+- **Explainers** and **The making of** both hang on one shelf at the foot of the Shows page, “From the workbench”. Use `Kind: Maker Video`. The shelf is hidden until there is a film on it.
 - **When** is for a trailer: it shows under the poster and on the trailer's page.
 - Genre, Style and World are kept but not shown yet.
 

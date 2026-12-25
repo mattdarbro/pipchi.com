@@ -3,7 +3,7 @@
  *
  *   /                     the front door (Pipchi Park)
  *   /theatre              Shows        /theatre/shorts   Shorts
- *   /theatre/maker        Maker        /watch/<slug>     one page per film
+ *   /watch/<slug>         one page per film
  *   /library              the books    /wireless         radio dramas, music, podcasts
  *
  * Run it from the repo:  node tools/build.mjs
@@ -98,7 +98,7 @@ const brand = `<a class="brand" href="/"><img src="/images/house/logo.png" alt="
 const PLACES = [["Theatre", "/theatre"], ["Library", "/library"], ["Wireless", "/wireless"], ["Park", "/"]];
 const places = (here) =>
   `<nav class="places" aria-label="Places">${PLACES.map(([n, h]) => `<a href="${h}"${n === here ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
-const MOODS = [["Shows", "settle in", "/theatre"], ["Shorts", "got a minute", "/theatre/shorts"], ["Maker", "see how it's made", "/theatre/maker"]];
+const MOODS = [["Shows", "settle in", "/theatre"], ["Shorts", "got a minute", "/theatre/shorts"]];
 const moods = (here) =>
   `<nav class="moods" aria-label="What do you feel like?">${MOODS.map(([n, s, h]) => `<a href="${h}"${n === here ? ' aria-current="page"' : ""}><b>${n}</b><span>${s}</span></a>`).join("")}</nav>`;
 
@@ -229,6 +229,8 @@ const THURSDAY_OPEN = false;
 function showsPage() {
   const t = shows.trailer;
   // Trailers for what is still being made. One leaves by itself when a film with the same title is on the site.
+  // Maker Videos (making-ofs and explainers). Only finished ones: the shelf is hidden until there is a film for it.
+  const bench = [...maker.makingOf, ...maker.explainers].filter((it) => typeof it === "string");
   const attractions = (shows.attractions || []).filter((slug) => !arrived.has(same(film(slug).title)));
   return `${head({
     title: "Tonight at Pipchi: the Theatre",
@@ -281,6 +283,13 @@ ${t.film ? `<a class="btn" href="/watch/${t.film}">Watch the film</a>` : ""}
 </div>
 </section>` : ""}
 
+${bench.length ? `<section class="shelf">
+<div class="shelf-head"><div>
+<h2>From the workbench</h2>
+<p>How the pieces were built, told by the person who built them.</p>
+</div></div>
+${wall(bench, "wide")}
+</section>` : ""}
 ${THURSDAY_OPEN ? `<section class="shelf after-band">
 <div class="shelf-head"><div>
 <h2>Thursday Night Videos</h2>
@@ -359,51 +368,9 @@ ${foot}
 `;
 }
 
-function makerPage() {
-  return `${head({
-    title: "Come see the workbench: Maker at the Pipchi Theatre",
-    description: "Making-of films and plain explainers. How the pieces were built, told by the person who built them.",
-    path: "/theatre/maker",
-    image: "/images/house/bumper-maker.jpg",
-  })}
-<body>
-${theatreTop("Maker")}
-<main>
-${marquee({
-    kicker: "Step behind the screen",
-    title: "Come see the workbench",
-    lede: "Making-of films and plain explainers. How the pieces were built, told by the person who built them.",
-    image: "/images/house/bumper-maker.jpg",
-    alt: "The Pipchi bumper: a light bulb, paintbrushes, gears, an open book, a film camera and a heart under searchlights",
-  })}
-
-<section class="shelf">
-<div class="shelf-head"><div>
-<h2>Explainers</h2>
-<p>One idea at a time, shown on the bench.</p>
-</div></div>
-${wall(maker.explainers, "wide", (it) => ({ label: " ", meta: runtime(film(it).seconds) }))}
-</section>
-
-<section class="shelf" style="padding-bottom:72px">
-<div class="shelf-head"><div>
-<h2>The making of</h2>
-<p>Still on the bench. They go up when they're finished.</p>
-</div></div>
-${wall(maker.makingOf, "wide")}
-</section>
-${thatsAll({ big: "That's everything on the bench.", line: "Now go and see what it all turned into.", href: "/theatre", label: "See the shows" })}
-</main>
-${foot}
-</body>
-</html>
-`;
-}
-
 // ── One film: the player, then the credits, then a clean ending ─────────────
 function homeTab(f) {
   if (shorts.oneOffs.includes(f.slug) || shorts.series.some((s) => s.items.includes(f.slug))) return ["/theatre/shorts", "Back to the shorts"];
-  if (maker.explainers.includes(f.slug) || maker.makingOf.includes(f.slug)) return ["/theatre/maker", "Back to the workbench"];
   return ["/theatre", "Back to the theatre"];
 }
 
@@ -800,7 +767,6 @@ for (const k of Object.keys(feeds)) feeds[k] = feeds[k].map(({ title, audio, art
 await put("index.html", frontDoor());
 await put("theatre/index.html", showsPage());
 await put("theatre/shorts.html", shortsPage());
-await put("theatre/maker.html", makerPage());
 for (const f of films) await put(`watch/${f.slug}.html`, filmPage(f));
 await put("library/index.html", libraryPage());
 await put("wireless/index.html", wirelessPage(feeds));

@@ -932,7 +932,7 @@ def cmd_preview(args):
             for c in plan["changes"]:
                 say(f"   • {c}")
             if url:
-                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/shorts", "16:9": "/theatre/maker"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
+                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/shorts", "16:9": "/theatre"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
                 say(f"   PREVIEW  {url}/watch/{slug}")
                 say(f"   SHELF    {url}{shelf_page}")
             else:
