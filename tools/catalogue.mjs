@@ -114,7 +114,7 @@ export const desk = [
 // ── Which doors are open ────────────────────────────────────────────────────
 // A closed door shows on the front page as "Coming soon" and its pages are not
 // built. Turn one to true, run the build, and that part of the site goes up.
-export const open = { theatre: true, library: false, wireless: false, rides: false };
+export const open = { theatre: true, library: false, wireless: false, rides: true };
 
 // ── Open now ────────────────────────────────────────────────────────────────
 // The rooms that were already up before the new front door. They keep their
@@ -127,5 +127,4 @@ export const rooms = [
   { title: "Found Universes", line: "Dr. Wally Boffin's three volumes: Italy, Brazil and Victorian lo-fi.", href: "/found-universes", go: "Open the door" },
   { title: "The Keeper at Bellweather", line: "A crooked little town. The book and the film.", href: "/bellweather", go: "Visit" },
   { title: "The Friends of George Washington's Father", line: "The next novel, in the works now. The room is set.", href: "/george-washingtons-father", go: "Step inside" },
-  { title: "Pipchi Park", line: "A little dark ride through the worlds. The poster is up.", href: "/park", go: "See the poster" },
 ];
