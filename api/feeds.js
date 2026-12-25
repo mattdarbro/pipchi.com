@@ -12,7 +12,7 @@
  *   or swap videos in that playlist on YouTube and the site follows. Leave it
  *   empty and the page shows its hand-set featured film instead.
  * CHANNELS: the YouTube channels whose newest uploads fill "Latest videos".
- * PODCASTS: the podcast feeds whose newest episodes fill "Latest episodes".
+ * PODCASTS: the podcast feeds. The Wireless page lists each show from these.
  * ────────────────────────────────────────────────────────────────────────────
  */
 export const FEATURED_PLAYLIST_ID = "";
@@ -24,8 +24,8 @@ export const CHANNELS = [
 ];
 
 export const PODCASTS = [
-  { feed: "https://podcasts.pipchi.com/mr-chester/feed.xml", name: "The Mr. Chester Mysteries" },
-  { feed: "https://podcasts.pipchi.com/thirty-minutes-away/feed.xml", name: "Thirty Minutes Away" },
+  { key: "chester", feed: "https://podcasts.pipchi.com/mr-chester/feed.xml", name: "The Mr. Chester Mysteries" },
+  { key: "tma", feed: "https://podcasts.pipchi.com/thirty-minutes-away/feed.xml", name: "Thirty Minutes Away" },
 ];
 
 const LATEST_VIDEOS = 6;
@@ -90,6 +90,7 @@ export function parsePodcast(xml, show) {
         audio,
         art: safe(attr(it, "itunes:image", "href"), ["pipchi.com"]) || showArt,
         duration: tag(it, "itunes:duration"),
+        n: parseInt(tag(it, "itunes:episode"), 10) || 0,
         show,
       };
     })
@@ -132,7 +133,11 @@ export async function buildFeeds() {
     .slice(0, LATEST_VIDEOS);
   const episodes = allEpisodes.slice(0, LATEST_EPISODES);
 
-  return { featured, videos, episodes, updated: new Date().toISOString() };
+  // The Wireless lists each show on its own: every episode, with its number.
+  const shows = {};
+  PODCASTS.forEach((p, i) => { shows[p.key] = podcasts[i]; });
+
+  return { featured, videos, episodes, shows, updated: new Date().toISOString() };
 }
 
 export default async function handler(req, res) {
@@ -143,6 +148,6 @@ export default async function handler(req, res) {
     res.status(200).json(data);
   } catch {
     res.setHeader("Cache-Control", "no-store");
-    res.status(200).json({ featured: [], videos: [], episodes: [] });
+    res.status(200).json({ featured: [], videos: [], episodes: [], shows: {} });
   }
 }

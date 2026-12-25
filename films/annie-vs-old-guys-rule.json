@@ -1,0 +1,21 @@
+{
+  "title": "Annie vs. Old Guys Rule",
+  "kind": "No Agenda · Episode 1",
+  "seconds": 174,
+  "tall": true,
+  "mp4": "https://music.pipchi.com/NoAgenda/annie-vs-old-guys-rule.mp4",
+  "still": "/images/no-agenda/annie-vs-old-guys-rule.jpg",
+  "blurb": "Somebody on the bench floated the idea that the old guys still run the show. Annie had thoughts. Several of them. Out loud.",
+  "comments": [
+    {
+      "who": "The control room",
+      "from": "No Agenda",
+      "says": "This is the one where the room finds out exactly where she stands, and nobody walks it back."
+    }
+  ],
+  "next": {
+    "slug": "llm-larry-vs-the-vending-machine",
+    "by": "The control room",
+    "line": "Episode two. A language model meets a machine that takes cash only."
+  }
+}

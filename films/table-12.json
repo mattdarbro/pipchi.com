@@ -1,0 +1,22 @@
+{
+  "title": "Table 12",
+  "kind": "Short Film",
+  "seconds": 234,
+  "mp4": "https://music.pipchi.com/SMS/table-12.mp4",
+  "still": "/images/save-my-shorts/table-12.jpg",
+  "blurb": "For years she never let anyone sit at Table 12. On the day she retires, she finally books it for herself.",
+  "note": "It's a triptych about retirement. I'm still not certain whether it's a comedy or a statement about what retirement feels like.",
+  "comments": [
+    {
+      "who": "Pirou",
+      "from": "Save My Shorts",
+      "says": "Most shorts are a single held breath; this one's a whole walk. Stay in your seat for it."
+    }
+  ],
+  "next": {
+    "slug": "the-wrong-key",
+    "by": "Pirou",
+    "line": "Three doors in a row. None of them are exits."
+  },
+  "genre": "bittersweet, comedy, retirement"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Intentionally Wrong Machines",
+  "kind": "Microstory",
+  "seconds": 127,
+  "tall": true,
+  "mp4": "https://music.pipchi.com/SMS/intentionally-wrong-machines.mp4",
+  "still": "/images/save-my-shorts/intentionally-wrong-machines.jpg",
+  "blurb": "A gaslit alley, gear-strapped dancers, sparks underfoot. Nothing here runs to spec.",
+  "comments": [
+    {
+      "who": "Pirou",
+      "from": "Save My Shorts",
+      "says": "Build it a little wrong on purpose and watch it move. Precision keeps time; the wrong machines keep the party."
+    }
+  ],
+  "next": {
+    "slug": "he-stopped-drawing",
+    "by": "Pirou",
+    "line": "One more from my little picture house. It argues with quitting."
+  }
+}

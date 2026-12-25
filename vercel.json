@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/park", "destination": "https://park.pipchi.com", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/thirty-minutes-away/feed.xml", "destination": "https://podcasts.pipchi.com/thirty-minutes-away/feed.xml" }
   ]
