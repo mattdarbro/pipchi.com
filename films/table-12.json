@@ -1,6 +1,6 @@
 {
   "title": "Table 12",
-  "kind": "Short",
+  "kind": "Short Film",
   "seconds": 234,
   "mp4": "https://music.pipchi.com/SMS/table-12.mp4",
   "still": "/images/save-my-shorts/table-12.jpg",
@@ -13,7 +13,7 @@
     }
   ],
   "next": {
-    "slug": "a-door-that-remembers",
+    "slug": "the-wrong-key",
     "by": "Pirou",
     "line": "Three doors in a row. None of them are exits."
   }

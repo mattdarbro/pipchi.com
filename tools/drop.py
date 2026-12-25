@@ -81,11 +81,11 @@ SHELVES = {
     "thursday night videos": (("shows", "thursday"), "2:3", True),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
-    "one-offs": (("shorts", "oneOffs"), "9:16", True),
+    "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Coming attractions, Thursday Night Videos, No Agenda, As Is, One-offs, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Thursday Night Videos, No Agenda, As Is, Detours, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -358,6 +358,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
     shelf = None
     if text.get("shelf"):
         shelf = text["shelf"].strip().lower()
+        shelf = {"one-offs": "detours"}.get(shelf, shelf)  # the old name still works
         if shelf not in SHELVES:
             P.append(f"I don't know the shelf “{text['shelf']}”. The shelves are: {SHELF_NAMES}.")
             shelf = None
@@ -377,7 +378,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
                 W.append(f"“{by['film'].name}” has no sound. If that is on purpose, carry on.")
             tall = facts["height"] > facts["width"]
             if shape == "9:16" and not tall:
-                W.append(f"{T} is going on a Shorts shelf, which hangs tall posters, but the film itself is wide. That is allowed (Table 12 is the same).")
+                W.append(f"{T} is going on a Wander shelf, which hangs tall posters, but the film itself is wide. It will look small on a phone. Now showing may suit it better.")
             if shape in ("2:3", "16:9") and tall and shelf:
                 W.append(f"{T} is a tall film going on the “{pretty_shelf(shelf)}” shelf, which is mostly wide films. Check that is the shelf you meant.")
     if "trailer" in by:
@@ -932,7 +933,7 @@ def cmd_preview(args):
             for c in plan["changes"]:
                 say(f"   • {c}")
             if url:
-                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/shorts", "16:9": "/theatre"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
+                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/wander", "16:9": "/theatre"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
                 say(f"   PREVIEW  {url}/watch/{slug}")
                 say(f"   SHELF    {url}{shelf_page}")
             else:

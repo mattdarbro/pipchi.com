@@ -2,7 +2,7 @@
  * Builds the version-one pages from tools/catalogue.mjs and films/*.json:
  *
  *   /                     the front door (Pipchi Park)
- *   /theatre              Shows        /theatre/shorts   Shorts
+ *   /theatre              Shows        /theatre/wander   Wander
  *   /watch/<slug>         one page per film
  *   /library              the books    /wireless         radio dramas, music, podcasts
  *
@@ -98,7 +98,7 @@ const brand = `<a class="brand" href="/"><img src="/images/house/logo.png" alt="
 const PLACES = [["Theatre", "/theatre"], ["Library", "/library"], ["Wireless", "/wireless"], ["Park", "/"]];
 const places = (here) =>
   `<nav class="places" aria-label="Places">${PLACES.map(([n, h]) => `<a href="${h}"${n === here ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
-const MOODS = [["Shows", "settle in", "/theatre"], ["Shorts", "got a minute", "/theatre/shorts"]];
+const MOODS = [["Shows", "settle in", "/theatre"], ["Wander", "got a minute", "/theatre/wander"]];
 const moods = (here) =>
   `<nav class="moods" aria-label="What do you feel like?">${MOODS.map(([n, s, h]) => `<a href="${h}"${n === here ? ' aria-current="page"' : ""}><b>${n}</b><span>${s}</span></a>`).join("")}</nav>`;
 
@@ -305,64 +305,99 @@ ${foot}
 `;
 }
 
-function shortsPage() {
+// Wander: small films, full screen, in an order somebody chose. Every film has one home, a series or the
+// detours. Moods and Get Lost only borrow. The player is house/wander.js.
+const isLoop = (f) => same(f.kind) === "loop";
+function wanderPage() {
   const soon = waiting(shorts.soon);
-  const series = shorts.series
-    .filter((s) => s.items.length)
-    .map(
-      (s) => `<section class="shelf">
+  const series = shorts.series.filter((s) => s.items.length);
+  const moods = (shorts.moods || []).filter((m) => m.items.length);
+  const id = (title) => same(title).replace(/ /g, "-");
+  const pieces = {};
+  const add = (slug, home) => {
+    const f = film(slug);
+    if (!f.mp4) throw new Error(`"${slug}" is in Wander but has no file of our own to play`);
+    if (!pieces[slug] || home) pieces[slug] = { title: f.title, meta: `${f.kind} · ${runtime(f.seconds)}`, blurb: f.blurb, mp4: f.mp4, still: still(f), ...(isLoop(f) ? { loop: true } : {}), ...(home ? { home } : {}) };
+  };
+  for (const m of moods) m.items.forEach((x) => add(x));
+  shorts.oneOffs.forEach((x) => add(x, "detours"));
+  for (const x of series) x.items.forEach((e) => add(e, id(x.title)));
+  const wanders = { "get-lost": { title: "Get Lost", items: [] } };
+  for (const x of series) wanders[id(x.title)] = { title: x.title, series: true, items: x.items };
+  for (const m of moods) wanders[id(m.title)] = { title: m.title, items: m.items };
+  if (shorts.oneOffs.length) wanders.detours = { title: "Detours", items: shorts.oneOffs };
+  // A story told in order only offers its first episode to people who are lost.
+  const lost = [...new Set([...series.flatMap((x) => (x.inOrder ? x.items.slice(0, 1) : x.items)), ...shorts.oneOffs, ...moods.flatMap((m) => m.items)])]
+    .filter((slug) => !series.some((x) => x.inOrder && x.items.indexOf(slug) > 0));
+  const json = JSON.stringify({ wanders, lost, pieces }).replace(/</g, "\\u003c");
+
+  const cover = (w, at, slug, name, meta) => `<a class="poster" href="/watch/${slug}" data-wander="${w}" data-at="${at}">
+<span class="art"><img src="${still(film(slug))}" alt="" loading="lazy"><span class="lettering">${esc(name)}</span></span>
+<span class="name">${esc(name)}</span>
+<span class="meta">${esc(meta)}</span>
+</a>`;
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const shelf = (title, line, inside) => `<section class="shelf">
 <div class="shelf-head"><div>
-<h2>${esc(s.title)}</h2>
-<p>${esc(s.line)}</p>
+<h2>${title}</h2>
+<p>${line}</p>
+</div></div>
+<div class="wall tall">
+${inside}
 </div>
-${s.all ? `<a class="more" href="${s.all.href}">${esc(s.all.label)}</a>` : ""}
-</div>
-${wall(s.items, "tall", (it, i) => ({ label: s.labels?.[i] || `Episode ${i + 1}`, meta: runtime(film(it).seconds) }))}
-</section>`,
-    )
-    .join("\n");
+</section>`;
+  const round = (cls, label, d, more = "") => `<button type="button" class="w-round ${cls}" aria-label="${label}"${more}>${icon(d, { size: 24, sw: 2 })}</button>`;
+
   return `${head({
-    title: "Got a minute? Shorts at the Pipchi Theatre",
-    description: "Small stories, one at a time. Each short plays, ends, and hands you back your evening.",
-    path: "/theatre/shorts",
+    title: "Wander: got a minute? At the Pipchi Theatre",
+    description: "Small stories, one after another, in an order somebody chose. Swipe through a series, take a detour, or get lost.",
+    path: "/theatre/wander",
     image: "/images/house/bumper-skyline.jpg",
   })}
 <body>
-${theatreTop("Shorts")}
+${theatreTop("Wander")}
 <main>
 ${marquee({
-    kicker: "Small stories, one at a time",
-    title: "Got a minute?",
-    lede: "Each short plays, ends, and hands you back your evening. Nothing starts by itself afterwards.",
+    kicker: "Got a minute?",
+    title: "Wander",
+    lede: "Small stories, one after another. Swipe up for the next. Every wander has an end, and nothing moves on without you.",
     image: "/images/house/bumper-skyline.jpg",
     alt: "The Pipchi bumper: a city skyline in silhouette on a glowing screen",
   })}
-${series}
 
-<section class="shelf">
-<div class="shelf-head"><div>
-<h2>One-offs</h2>
-<p>A whole story in the time it takes the kettle to boil.</p>
-</div>
-${shorts.oneOffsAll ? `<a class="more" href="${shorts.oneOffsAll.href}">${esc(shorts.oneOffsAll.label)}</a>` : ""}
-</div>
-${wall(shorts.oneOffs, "tall", (it) => ({ meta: runtime(film(it).seconds) }))}
-</section>
-${
-  soon.length
-    ? `
-<section class="shelf" style="padding-bottom:72px">
-<div class="shelf-head"><div>
-<h2>Coming to the small screen</h2>
-<p>Not ready yet. They get their color when they are.</p>
-</div></div>
-${wall(soon, "tall")}
-</section>`
-    : ""
-}
-${thatsAll({ big: "That's all the small ones.", line: "Got longer than a minute after all? The shows are next door.", href: "/theatre", label: "See the shows" })}
+${lost.length ? `<a class="get-lost" href="/watch/${lost[0]}" data-wander="get-lost">
+<span class="words"><span class="big">Get Lost</span><span>A bit of everything, shuffled. You never know what's round the corner.</span></span>
+<span class="fan" aria-hidden="true">${lost.slice(0, 4).map((x) => `<img src="${still(film(x))}" alt="" loading="lazy">`).join("")}</span>
+</a>` : ""}
+
+${series.length || soon.length ? shelf("Series", "One story after another, in order. Start at one.", [
+    ...series.map((x) => cover(id(x.title), 0, x.items[0], x.title, count(x.items.length, "episode", "episodes"))),
+    ...soon.map((it) => poster(it)),
+  ].join("\n")) : ""}
+${moods.length ? shelf("Moods", "Put together by hand, for a certain sort of evening.", moods.map((m) => cover(id(m.title), 0, m.items[0], m.title, m.line || count(m.items.length, "piece", "pieces"))).join("\n")) : ""}
+${shorts.oneOffs.length ? shelf("Detours", "Little side trips. Each one stands on its own.", shorts.oneOffs.map((x, i) => cover("detours", i, x, film(x).title, `${film(x).kind} · ${runtime(film(x).seconds)}`)).join("\n")) : ""}
+${thatsAll({ big: "That's as far as the path goes.", line: "Got longer than a minute after all? The shows are next door.", href: "/theatre", label: "See the shows" })}
 </main>
 ${foot}
+
+<div class="wander" id="wander" role="dialog" aria-modal="true" aria-label="Wander" tabindex="-1" hidden>
+<div class="w-area"><div class="w-slide"><video playsinline preload="auto"></video><img class="w-still" alt=""></div></div>
+<div class="w-top"><span class="w-where"></span>${round("w-btn-close", "Leave", "M6 6l12 12M18 6L6 18")}</div>
+<div class="w-foot"><span class="w-now" aria-live="polite"></span><span class="w-buttons">
+${round("w-btn-info", "About this one", "M12 11v6M12 7.2v.1M21 12a9 9 0 11-18 0 9 9 0 0118 0z", ' aria-expanded="false"')}
+${round("w-btn-prev", "The one before", "M6 15l6-6 6 6")}
+${round("w-btn-next", "Next", "M6 9l6 6 6-6")}
+</span></div>
+<button type="button" class="w-round w-begin" aria-label="Play" hidden>${icon(I.play, { size: 40, fill: true })}</button>
+<div class="w-end" hidden><h2></h2><p></p>
+<div class="btns"><button type="button" class="btn small w-end-next">Next</button><button type="button" class="btn ghost small w-end-again"></button><button type="button" class="btn ghost small w-end-leave">Leave</button></div>
+<div class="btns w-others"></div></div>
+<div class="w-info" hidden><h2></h2><p class="w-meta"></p><p class="w-blurb"></p>
+<div class="btns"><button type="button" class="btn small w-follow" hidden></button><button type="button" class="btn ghost small w-sound">Turn the sound off</button><button type="button" class="btn ghost small w-info-close">Close</button></div></div>
+<div class="w-bar"><i></i></div>
+</div>
+<script type="application/json" id="wander-data">${json}</script>
+<script src="/house/wander.js" defer></script>
 </body>
 </html>
 `;
@@ -370,7 +405,7 @@ ${foot}
 
 // ── One film: the player, then the credits, then a clean ending ─────────────
 function homeTab(f) {
-  if (shorts.oneOffs.includes(f.slug) || shorts.series.some((s) => s.items.includes(f.slug))) return ["/theatre/shorts", "Back to the shorts"];
+  if (shorts.oneOffs.includes(f.slug) || shorts.series.some((s) => s.items.includes(f.slug))) return ["/theatre/wander", "Back to Wander"];
   return ["/theatre", "Back to the theatre"];
 }
 
@@ -752,7 +787,7 @@ for (const f of films) {
   if (f.makingOf) film(f.makingOf);
   if (!f.mp4 && !f.youtube) throw new Error(`"${f.slug}" has nowhere to play from: it needs an mp4 or a youtube id`);
 }
-for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...maker.explainers, ...maker.makingOf])
+for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...(shorts.moods || []).flatMap((m) => m.items), ...maker.explainers, ...maker.makingOf])
   if (typeof slug === "string") film(slug);
 
 let feeds = {};
@@ -766,7 +801,7 @@ for (const k of Object.keys(feeds)) feeds[k] = feeds[k].map(({ title, audio, art
 
 await put("index.html", frontDoor());
 await put("theatre/index.html", showsPage());
-await put("theatre/shorts.html", shortsPage());
+await put("theatre/wander.html", wanderPage());
 for (const f of films) await put(`watch/${f.slug}.html`, filmPage(f));
 await put("library/index.html", libraryPage());
 await put("wireless/index.html", wirelessPage(feeds));
