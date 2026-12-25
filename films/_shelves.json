@@ -1,0 +1,76 @@
+{
+  "shows": {
+    "nowShowing": [
+      "stained-glass",
+      "otto-at-the-cinema",
+      "the-call",
+      "the-wrong-key",
+      "table-12",
+      "universe-speaks-in-color"
+    ],
+    "attractions": [
+      "little-folk-big-country-trailer"
+    ],
+    "musicVideos": [
+      "found-universes-italy",
+      "found-universes-brazil",
+      "found-universes-victorian-lofi",
+      "paper-cutouts",
+      "autumn"
+    ]
+  },
+  "shorts": {
+    "series": [
+      {
+        "title": "No Agenda",
+        "line": "Four people arguing about Pipchi, and LLM Larry too. Start at one.",
+        "items": [
+          "annie-vs-old-guys-rule",
+          "llm-larry-vs-the-vending-machine",
+          "matt-vs-the-ai-song-challenge"
+        ]
+      },
+      {
+        "title": "As Is",
+        "line": "A microdrama, told in small episodes. Start at one.",
+        "items": [],
+        "inOrder": true
+      }
+    ],
+    "soon": [
+      {
+        "title": "As Is",
+        "kind": "A microdrama in about forty small episodes",
+        "pill": "Being made"
+      }
+    ],
+    "oneOffs": [
+      "intentionally-wrong-machines",
+      "he-stopped-drawing"
+    ],
+    "moods": []
+  },
+  "maker": {
+    "makingOf": [
+      {
+        "soon": true,
+        "title": "The making of Bellweather",
+        "kind": "Goes with Bellweather",
+        "pill": "On the bench"
+      },
+      {
+        "soon": true,
+        "title": "The making of The Muster Bell",
+        "kind": "Goes with The Muster Bell",
+        "pill": "On the bench"
+      },
+      {
+        "soon": true,
+        "title": "The making of Merry and Misinterpreted",
+        "kind": "Goes with Merry and Misinterpreted",
+        "pill": "On the bench"
+      }
+    ],
+    "explainers": []
+  }
+}

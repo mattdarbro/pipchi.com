@@ -26,3 +26,8 @@ pipchi_artifact_dinner_table_workshop.html
 # Stray screenshots and downloaded images
 Screenshot*.png
 ig_*.png
+
+# Keys never go in this repo. It is public.
+.env
+.env.*
+*.env
