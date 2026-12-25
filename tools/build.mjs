@@ -223,9 +223,6 @@ ${moods(tab)}
 ${places("Theatre")}
 </header>`;
 
-// Thursday Night Videos is off the Shows page for now. Set to true to bring the shelf back.
-const THURSDAY_OPEN = false;
-
 function showsPage() {
   const t = shows.trailer;
   // Trailers for what is still being made. One leaves by itself when a film with the same title is on the site.
@@ -254,7 +251,15 @@ ${marquee({
 <h2>Now showing</h2>
 ${wall(shows.nowShowing)}
 </section>
-${attractions.length ? `
+${shows.musicVideos.length ? `
+<section class="shelf">
+<div class="shelf-head"><div>
+<h2>Music Videos</h2>
+<p>The song leads. One song, or a whole small universe of them.</p>
+</div></div>
+${wall(shows.musicVideos)}
+</section>
+` : ""}${attractions.length ? `
 <section class="shelf">
 <div class="shelf-head"><div>
 <h2>Coming attractions</h2>
@@ -289,13 +294,6 @@ ${bench.length ? `<section class="shelf">
 <p>How the pieces were built, told by the person who built them.</p>
 </div></div>
 ${wall(bench, "wide")}
-</section>` : ""}
-${THURSDAY_OPEN ? `<section class="shelf after-band">
-<div class="shelf-head"><div>
-<h2>Thursday Night Videos</h2>
-<p>Music videos. A song, a picture, and you're out in four minutes.</p>
-</div></div>
-${wall(shows.thursday)}
 </section>` : ""}
 ${thatsAll({ big: "That's tonight's programme.", line: "Nothing more to scroll. Pick a poster, or wander back out to the Park.", href: "/", label: "Back to the Park" })}
 </main>
@@ -786,7 +784,7 @@ for (const f of films) {
   if (f.makingOf) film(f.makingOf);
   if (!f.mp4 && !f.youtube) throw new Error(`"${f.slug}" has nowhere to play from: it needs an mp4 or a youtube id`);
 }
-for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.thursday, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...(shorts.moods || []).flatMap((m) => m.items), ...maker.explainers, ...maker.makingOf])
+for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.musicVideos, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...(shorts.moods || []).flatMap((m) => m.items), ...maker.explainers, ...maker.makingOf])
   if (typeof slug === "string") film(slug);
 
 let feeds = {};

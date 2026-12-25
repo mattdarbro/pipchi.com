@@ -78,14 +78,14 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 SHELVES = {
     "now showing": (("shows", "nowShowing"), "2:3", True),
     "coming attractions": (("shows", "attractions"), "2:3", True),
-    "thursday night videos": (("shows", "thursday"), "2:3", True),
+    "music videos": (("shows", "musicVideos"), "2:3", True),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
     "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Coming attractions, Thursday Night Videos, No Agenda, As Is, Detours, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Music Videos, No Agenda, As Is, Detours, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -358,7 +358,7 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
     shelf = None
     if text.get("shelf"):
         shelf = text["shelf"].strip().lower()
-        shelf = {"one-offs": "detours"}.get(shelf, shelf)  # the old name still works
+        shelf = {"one-offs": "detours", "thursday night videos": "music videos"}.get(shelf, shelf)  # the old names still work
         if shelf not in SHELVES:
             P.append(f"I don't know the shelf “{text['shelf']}”. The shelves are: {SHELF_NAMES}.")
             shelf = None
