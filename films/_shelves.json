@@ -6,7 +6,6 @@
       "the-mountain",
       "ambrose-fitch-and-the-ravensmoor-inquiry",
       "the-keeper-at-bellweather",
-      "the-haunted-synthesizer-situation",
       "bunkhouse-9",
       "stained-glass",
       "otto-at-the-cinema",
@@ -14,6 +13,32 @@
       "the-wrong-key",
       "table-12",
       "universe-speaks-in-color"
+    ],
+    "series": [
+      {
+        "title": "3580",
+        "line": "Welcome to 3580 Records. Next wrong customer in three, two, one.",
+        "items": [
+          "3580-episode-1"
+        ]
+      },
+      {
+        "title": "Dr. Boffin",
+        "line": "'80s music and alternate universes. Just don't call it the multiverse. He will correct you.",
+        "items": [
+          "the-haunted-synthesizer-situation"
+        ]
+      },
+      {
+        "title": "WPIP",
+        "line": "",
+        "items": []
+      },
+      {
+        "title": "Little Folk: Big Country",
+        "line": "",
+        "items": []
+      }
     ],
     "attractions": [
       "little-folk-big-country-trailer"
