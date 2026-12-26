@@ -99,7 +99,7 @@
       if (k === key) return;
       var b = doc.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = data.wanders[k].title;
-      b.addEventListener('click', function () { start(k, 0); });
+      b.addEventListener('click', function () { data.wanders[k].page ? toPage(data.wanders[k].page) : start(k, 0); });
       others.appendChild(b);
     });
   };
@@ -138,6 +138,9 @@
     if (pushed) history.back();
     else { history.replaceState(null, '', location.pathname); close(); }
   };
+  // A series opens on its own page, where you pick the episode. The page we are on already may be the one.
+  var here = location.pathname.replace(/\.html$/, '');
+  var toPage = function (page) { page === here ? leave() : location.replace(page); };
   window.addEventListener('popstate', function () { pushed = false; close(); });
 
   doc.addEventListener('click', function (e) {
@@ -225,7 +228,9 @@
     e.preventDefault(); wake();
   });
 
-  // A shared link such as /theatre/wander#no-agenda opens that wander.
-  var asked = location.hash.slice(1);
-  if (asked && data.wanders[asked]) open(asked, 0, null);
+  // A shared link such as /theatre/wander#detours opens that wander. One to a series goes to its page.
+  var asked = location.hash.slice(1), wanted = data.wanders[asked];
+  if (wanted && wanted.page === here) history.replaceState(null, '', location.pathname);
+  else if (wanted && wanted.page) toPage(wanted.page);
+  else if (wanted) open(asked, 0, null);
 })();
