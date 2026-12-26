@@ -390,7 +390,7 @@ ${theatreTop("Wander")}
 ${marquee({
     kicker: "Got a minute?",
     title: "Wander",
-    lede: "Small stories, one after another. Swipe up for the next. Every wander has an end, and nothing moves on without you.",
+    lede: "Wanders are experiments in visual storytelling. Small stories, one after another. Swipe up for the next. Every wander has an end, and nothing moves on without you.",
     image: "/images/house/bumper-skyline.jpg",
     alt: "The Pipchi bumper: a city skyline in silhouette on a glowing screen",
   })}
