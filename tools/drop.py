@@ -678,7 +678,8 @@ def prepare(plan: dict, films: dict) -> dict:
         web_image(files["still"], img, 1280)
         # A tall film keeps a tall picture on its screen: a tall still is its cover, a 16:9 one is only for link previews.
         card = tall and not tall_still
-        S["card" if card else "still"] = f"/images/house/films/{slug}.{h}.{'card.' if card else ''}jpg"
+        field = "card" if card else "still"
+        S[field] = f"/images/house/films/{slug}.{h}.{'card.' if card else ''}jpg"
         prep["copy"].append((str(img), S[field].lstrip("/")))
     if "poster" in files:
         h = sha8(files["poster"])
