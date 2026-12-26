@@ -62,8 +62,8 @@ On falcon it is `/conductors/marconi/drop`.
 |---|---|
 | `drop status` | every film on the site, where it plays from, whether it has a poster; what is in the drop; what needs doing next |
 | `drop check [slug]` | reads the folders and says what is wrong in plain words. Changes nothing. |
-| `drop preview [slug]` | checks, makes the web copy, uploads it to R2, builds the pages on a branch of their own and prints the preview link |
-| `drop publish <slug> --matt-said-yes` | puts a previewed folder on the site's branch and files the folder under `_done` |
+| `drop preview [slug ...]` | checks, makes the web copies, uploads them to R2, builds the pages for **everything waiting** on one branch and prints one preview, with a link per film. No names means every folder in the drop. |
+| `drop publish <slug ...> --matt-said-yes` | puts the named folders on the site's branch in one push and files them under `_done`. Name only the films Matt said yes to; the rest keep waiting. |
 
 What it keeps to:
 
@@ -72,7 +72,10 @@ What it keeps to:
 - Video goes to R2 (`pipchi-music`, under `Films/`), never into the repo. Each file's name carries a short fingerprint of the original, so a replaced film is never served from an old cache. Posters, stills and captions go in the repo, named the same way.
 - Runtime, width and height come from the file. Nobody types them.
 - If there is no still, a frame is taken from the film and a copy is left in `Pipchi Drop/_previews/` for Matt to look at.
-- Until `publish`, everything is on a branch called `drop/<slug>`. If a run stops halfway, the site has not changed.
+- Until `publish`, everything is on one branch called `drop/waiting`, one commit per film. If a run stops halfway, the site has not changed.
+- **Films travel together.** Each push makes Vercel keep another whole copy of the site, and the free plan holds 10 GB in all. Ten films previewed one at a time are ten copies; ten in one run are one. So wait until the folders are in, run `preview` once, and `publish` the approved ones in one command.
+- A film that will not build is left out and named; the others still get their preview.
+- `publish` checks every named folder first. If one fails, none goes up.
 - Running anything twice is safe: finished work is recognised and skipped.
 - `publish` refuses a folder that was never previewed, or that changed after its preview.
 - Nothing is ever deleted from R2 or YouTube.

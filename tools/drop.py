@@ -7,9 +7,9 @@ file, and it goes on the site. This is the one command that does it.
 
     python3 tools/drop.py status                 what is on the site, what is waiting, what to do next
     python3 tools/drop.py check   [slug ...]     read the folders and say what is wrong. Changes nothing.
-    python3 tools/drop.py preview [slug ...]     check, prepare, upload, and build a preview link
-    python3 tools/drop.py publish <slug> --matt-said-yes
-                                                 put a previewed folder on the site, then file it under _done
+    python3 tools/drop.py preview [slug ...]     check, prepare, upload, and build ONE preview for everything waiting
+    python3 tools/drop.py publish <slug ...> --matt-said-yes
+                                                 put previewed folders on the site in one go, then file them under _done
 
 Rules it keeps:
   * A folder that fails its check changes nothing.
@@ -17,6 +17,9 @@ Rules it keeps:
   * Video goes to R2, never into the repo. Images and captions go in the repo.
   * Nothing reaches the site's branch until `publish`, and publish wants a
     preview first and the flag that says Matt said yes.
+  * Every push to GitHub makes Vercel keep another whole copy of the site, and
+    the free plan holds 10 GB. So films travel together: one branch, one push,
+    one preview, however many folders are waiting.
   * Running anything twice is safe. Work already done is recognised and skipped.
   * Nothing is ever deleted from R2 or YouTube.
 
@@ -69,6 +72,7 @@ BUCKET = ENV.get("FILMS_R2_BUCKET", "pipchi-music")
 PUBLIC_BASE = ENV.get("FILMS_PUBLIC_BASE", "https://music.pipchi.com").rstrip("/")
 PREFIX = ENV.get("FILMS_PREFIX", "Films/")
 OWNED_MARK = ".git/pipchi-drop-owned"  # only a clone carrying this file is ever reset by the tool
+WAITING = "drop/waiting"  # the one preview branch, holding every film that waits for Matt's yes
 SETTLE_SECONDS = 120  # a file touched more recently than this may still be copying
 
 VIDEO = {".mp4", ".mov", ".m4v", ".mkv"}
@@ -728,10 +732,12 @@ def owned():
         raise Stop(f"{REPO} is not the drop's own working copy, so I won't rewrite it. See tools/DROP.md, “Setting it up”.")
 
 
-def apply(prep: dict, branch: str, message: str):
-    """Start from the site's branch as it is right now, lay the folder's changes on top, build, commit."""
+def apply(prep: dict, branch: str, message: str, start: str | None = None):
+    """Start from the site's branch as it is right now (or from `start`, the film before this one in the
+    same batch), lay the folder's changes on top, build, commit."""
     owned()
-    git("checkout", "--quiet", "--force", "-B", branch, base_ref())
+    start = start or base_ref()
+    git("checkout", "--quiet", "--force", "-B", branch, start)
     git("clean", "--quiet", "-fd")
     slug = prep["slug"]
     path = REPO / "films" / f"{slug}.json"
@@ -773,7 +779,7 @@ def apply(prep: dict, branch: str, message: str):
     before = radio.read_text(encoding="utf-8") if radio.exists() else None
     r = run(["node", "tools/build.mjs"], cwd=REPO, check=False)
     if r.returncode != 0:
-        git("checkout", "--quiet", "--force", "-B", branch, base_ref())
+        git("checkout", "--quiet", "--force", "-B", branch, start)
         git("clean", "--quiet", "-fd")
         raise Stop(f"The site would not build with this folder in it, so nothing was changed:\n{(r.stderr or r.stdout).strip()[-600:]}")
     # The build also refreshes the podcast list on the Wireless. That is not this folder's business.
@@ -837,9 +843,11 @@ def fingerprint(plan: dict) -> dict:
 def still_stands(st: dict) -> bool:
     """True when the preview branch is still on GitHub as we left it, sitting on top of the site as it is now."""
     remote = git("rev-parse", "--verify", "--quiet", f"origin/{st['branch']}", check=False).stdout.strip()
-    if remote != st.get("commit") or not st.get("preview"):
+    tip = st.get("tip") or st.get("commit")
+    if remote != tip or not st.get("preview"):
         return False
-    return git("merge-base", "--is-ancestor", base_ref(), st["commit"], check=False).returncode == 0
+    return git("merge-base", "--is-ancestor", base_ref(), tip, check=False).returncode == 0
+
 
 
 class Lock:
@@ -891,91 +899,136 @@ def cmd_check(args):
     return 1 if any(p["problems"] for p in plans) else 0
 
 
+def shelf_page(plan: dict) -> str:
+    shape = SHELVES[plan["shelf"]][1] if plan["shelf"] else ""
+    return "/theatre/wander" if shape == "9:16" else "/theatre"
+
+
 def cmd_preview(args):
     with Lock():
         fetch()
-        films, _shelves, plans = read_drop(args.slugs)
+        owned()
+        films, _shelves, plans = read_drop()
+        if args.slugs:
+            read_drop(args.slugs)  # says so if a name is not in the drop
         if not plans:
             say(f"The drop is empty ({DROP}). Nothing to do.")
             return 0
-        bad = [p for p in plans if p["problems"]]
+        asked = [p for p in plans if not args.slugs or p["slug"] in args.slugs]
+        bad = [p for p in asked if p["problems"]]
         for p in bad:
             report(p)
             say()
-        done = 0
-        for plan in [p for p in plans if not p["problems"]]:
+        good = [p for p in asked if not p["problems"]]
+        if not good:
+            return 1
+
+        current = {}  # slug -> state, for folders that have not changed since their preview
+        for p in plans:
+            st = None if p["problems"] else load_state(p["slug"])
+            if st and st.get("fingerprint") == fingerprint(p):
+                current[p["slug"]] = st
+        if all(p["slug"] in current and still_stands(current[p["slug"]]) for p in good):
+            for p in good:
+                st = current[p["slug"]]
+                say(f"{p['slug']}: already previewed {st['when']}, and neither the folder nor the site has changed since.")
+                say(f"   PREVIEW  {st['preview']}")
+            say("\nWaiting for Matt's yes. Then:  drop.py publish <name> [<name> ...] --matt-said-yes")
+            return 0
+
+        # Films still waiting from an earlier preview come along, so the one new link shows everything.
+        names = {p["slug"] for p in good}
+        along = [p for p in plans if p["slug"] in current and p["slug"] not in names]
+        if along:
+            say(f"Also in this preview, still waiting for a yes: {', '.join(p['slug'] for p in along)}\n")
+
+        built, failed, tip = [], [], None
+        for plan in along + good:
             slug = plan["slug"]
-            st = load_state(slug)
-            if st and st.get("fingerprint") == fingerprint(plan) and still_stands(st):
-                say(f"{slug}: already previewed {st['when']}, and neither the folder nor the site has changed since.")
-                say(f"   PREVIEW  {st.get('preview') or '(link not found: ' + st.get('preview_note', '') + ')'}")
-                say(f"   Waiting for Matt's yes. Then:  drop.py publish {slug} --matt-said-yes\n")
-                done += 1
-                continue
             say(f"{slug}: preparing")
             for w in plan["warnings"]:
                 say(f"   ! {w}")
-            prep = prepare(plan, films)
-            branch = f"drop/{slug}"
             what = "; ".join(plan["changes"]) or "update"
-            sha = apply(prep, branch, f"drop: {slug} — {what}\n\nFrom the Pipchi drop folder. Preview only; not on the site until Matt says yes.")
-            if not sha:
-                say("   Nothing here differs from what is already on the site. Nothing to preview.\n")
+            try:  # one film that will not go does not hold up the others
+                prep = prepare(plan, films)
+                sha = apply(prep, WAITING, f"drop: {slug} — {what}\n\nFrom the Pipchi drop folder. Preview only; not on the site until Matt says yes.", tip)
+            except Stop as e:
+                say(f"   ✗ Left out of this preview: {e}")
+                failed.append(slug)
                 continue
-            git("push", "--quiet", "--force", "origin", f"{branch}:{branch}")
-            say("   pushed. Waiting for the preview to build…")
-            url, note = vercel_preview(sha)
+            if not sha:
+                say("   Nothing here differs from what is already on the site. Nothing to preview.")
+                continue
+            tip = sha
+            built.append((plan, prep, sha))
+        if not built:
+            git("checkout", "--quiet", "--force", "--detach", base_ref())
+            return 1 if bad or failed else 0
+
+        git("push", "--quiet", "--force", "origin", f"{tip}:refs/heads/{WAITING}")
+        say(f"\nPushed {len(built)} film{'s' if len(built) != 1 else ''} together. Waiting for the one preview to build…")
+        url, note = vercel_preview(tip)
+        for plan, prep, sha in built:
+            slug = plan["slug"]
             st = {
-                "slug": slug, "when": datetime.now().strftime("%Y-%m-%d %H:%M"), "branch": branch, "commit": sha,
+                "slug": slug, "when": datetime.now().strftime("%Y-%m-%d %H:%M"), "branch": WAITING, "commit": sha, "tip": tip,
                 "fingerprint": prep["fingerprint"], "preview": f"{url}/watch/{slug}" if url else None, "preview_note": note,
                 "changes": plan["changes"], "mp4": prep["set"].get("mp4"),
             }
             state_path(slug).parent.mkdir(parents=True, exist_ok=True)
             state_path(slug).write_text(json.dumps(st, indent=1))
+            say(f"\n{slug}")
+            for c in plan["changes"]:
+                say(f"   • {c}")
             if prep.get("frame"):
                 shown = DROP / "_previews" / f"{slug} - still taken from the film.jpg"
                 shown.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(prep["frame"], shown)
                 say(f"   No still was given, so I took a frame from the film: {shown}")
                 say("   If Matt wants a different one, he adds still.jpg to the folder and we preview again.")
-            for c in plan["changes"]:
-                say(f"   • {c}")
             if url:
-                shelf_page = {"2:3": "/theatre", "9:16": "/theatre/wander", "16:9": "/theatre"}.get(SHELVES[plan["shelf"]][1] if plan["shelf"] else "", "/theatre")
                 say(f"   PREVIEW  {url}/watch/{slug}")
-                say(f"   SHELF    {url}{shelf_page}")
-            else:
-                say(f"   The branch {branch} is pushed, but I could not get the link: {note}.")
-            say(f"   Not on the site yet. When Matt says yes:  drop.py publish {slug} --matt-said-yes\n")
-            done += 1
+                say(f"   SHELF    {url}{shelf_page(plan)}")
+        if not url:
+            say(f"\nThe branch {WAITING} is pushed, but I could not get the link: {note}.")
+        say("\nNot on the site yet. Matt can say yes to all of them or only some:")
+        say(f"   drop.py publish {' '.join(p['slug'] for p, _, _ in built)} --matt-said-yes")
         git("checkout", "--quiet", "--force", "--detach", base_ref())
-        return 1 if bad and not done else 0
+        return 1 if bad or failed else 0
 
 
 def cmd_publish(args):
-    slug = args.slug
+    slugs = list(dict.fromkeys(args.slugs))
     if not args.matt_said_yes:
-        raise Stop("Publishing puts it on the site. Only do it after Matt has said yes to the preview, and then add --matt-said-yes.")
+        raise Stop("Publishing puts it on the site. Only do it after Matt has said yes to the preview of every film named, and then add --matt-said-yes.")
     with Lock():
         fetch()
-        films, _shelves, plans = read_drop([slug])
-        plan = plans[0]
-        if plan["problems"]:
-            report(plan)
-            raise Stop("That folder has a problem now, so it was not published.")
-        st = load_state(slug)
-        if not st:
-            raise Stop(f"“{slug}” has not been previewed yet. Run preview first and show Matt the link.")
-        if st["fingerprint"] != fingerprint(plan):
-            raise Stop(f"The “{slug}” folder has changed since Matt saw the preview. Preview it again first.")
-        prep = prepare(plan, films)  # everything is cached and already on R2; this only re-reads it
-        what = "; ".join(plan["changes"]) or "update"
+        films, _shelves, plans = read_drop(slugs)
+        states = {}
+        for plan in plans:  # every folder has to pass before any of them goes up
+            slug = plan["slug"]
+            if plan["problems"]:
+                report(plan)
+                raise Stop(f"“{slug}” has a problem now, so nothing was published.")
+            st = load_state(slug)
+            if not st:
+                raise Stop(f"“{slug}” has not been previewed yet, so nothing was published. Run preview first and show Matt the link.")
+            if st["fingerprint"] != fingerprint(plan):
+                raise Stop(f"The “{slug}” folder has changed since Matt saw the preview, so nothing was published. Preview it again first.")
+            states[slug] = st
+        preps = [prepare(p, films) for p in plans]  # everything is cached and already on R2; this only re-reads it
         for attempt in (1, 2):
-            sha = apply(prep, "drop-publish", f"drop: {slug} — {what}\n\nFrom the Pipchi drop folder. Matt approved the preview ({st.get('preview') or st['commit'][:7]}).")
-            if not sha:
-                say("The site already has all of this. Filing the folder under _done.")
+            tip = None
+            for plan, prep in zip(plans, preps):
+                slug, st = plan["slug"], states[plan["slug"]]
+                what = "; ".join(plan["changes"]) or "update"
+                sha = apply(prep, "drop-publish", f"drop: {slug} — {what}\n\nFrom the Pipchi drop folder. Matt approved the preview ({st.get('preview') or st['commit'][:7]}).", tip)
+                if not sha:
+                    say(f"The site already has all of “{slug}”. Filing the folder under _done.")
+                tip = sha or tip
+            if not tip:
                 break
-            r = git("push", "--quiet", "origin", f"drop-publish:{BASE}", check=False)
+            r = git("push", "--quiet", "origin", f"{tip}:refs/heads/{BASE}", check=False)  # one push, so one new copy of the site
             if r.returncode == 0:
                 break
             if attempt == 2:
@@ -983,21 +1036,27 @@ def cmd_publish(args):
             fetch()  # someone else pushed in the meantime: start again from the newer site
         fetch()
         git("checkout", "--quiet", "--force", "--detach", base_ref())
-        git("push", "--quiet", "origin", "--delete", f"drop/{slug}", check=False)
-        dest = DROP / "_done" / f"{slug} {datetime.now().strftime('%Y-%m-%d %H%M')}"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(DROP / slug), str(dest))
-        state_path(slug).unlink(missing_ok=True)
-        (DROP / "_previews" / f"{slug} - still taken from the film.jpg").unlink(missing_ok=True)
-        say(f"Published “{plan.get('title', slug)}” to the {BASE} branch" + (f" ({sha[:7]})." if sha else "."))
-        say(f"The folder is filed at: {dest}")
+        for plan in plans:
+            slug = plan["slug"]
+            dest = DROP / "_done" / f"{slug} {datetime.now().strftime('%Y-%m-%d %H%M')}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(DROP / slug), str(dest))
+            state_path(slug).unlink(missing_ok=True)
+            (DROP / "_previews" / f"{slug} - still taken from the film.jpg").unlink(missing_ok=True)
+            say(f"Published “{plan.get('title', slug)}” to the {BASE} branch. The folder is filed at: {dest}")
+        # A preview branch goes once no film still waits on it.
+        still_used = {(load_state(f.name) or {}).get("branch") for f in drop_folders()}
+        for branch in {st["branch"] for st in states.values()} - still_used:
+            if branch.startswith("drop/"):
+                git("push", "--quiet", "origin", "--delete", branch, check=False)
         if BASE == "main":
-            say(f"Vercel puts main live in about a minute: {LIVE_SITE}/watch/{slug}")
-            say("Check it there before telling Matt it is done.")
+            say("Vercel puts main live in about a minute:")
+            for plan in plans:
+                say(f"   {LIVE_SITE}/watch/{plan['slug']}")
+            say("Check there before telling Matt it is done.")
         else:
-            url, note = vercel_preview(sha) if sha else (None, "")
-            say(f"Note: {BASE} is the version-one site, which is not what www.pipchi.com serves yet.")
-            say(f"It is on that branch's own address now: {url + '/watch/' + slug if url else '(' + note + ')'}")
+            url, note = vercel_preview(tip) if tip else (None, "")
+            say(f"Note: {BASE} is not what www.pipchi.com serves. Its own address: {url or '(' + note + ')'}")
     return 0
 
 
@@ -1054,7 +1113,7 @@ def cmd_status(args):
             say(f"  {d.name}")
     say()
     say("WHAT NEEDS DOING")
-    todo = []
+    todo, ready = [], []
     for p in plans:
         st = load_state(p["slug"])
         if p["problems"]:
@@ -1062,7 +1121,9 @@ def cmd_status(args):
         elif st and st.get("fingerprint") == fingerprint(p):
             todo.append(f"Matt: look at the “{p['slug']}” preview and say yes or no — {st.get('preview') or 'link not found'}")
         else:
-            todo.append(f"Marconi: preview “{p['slug']}” (drop.py preview {p['slug']})")
+            ready.append(p["slug"])
+    if ready:
+        todo.append(f"Marconi: preview {', '.join(ready)} together, in one run (drop.py preview {' '.join(ready)})")
     if yt:
         todo.append(f"{len(yt)} films still play from YouTube and want their film file dropped: {', '.join(yt)}")
     if no_poster:
@@ -1081,11 +1142,11 @@ def main():
     s = sub.add_parser("check", help="read the folders and report. Changes nothing.")
     s.add_argument("slugs", nargs="*")
     s.set_defaults(fn=cmd_check)
-    s = sub.add_parser("preview", help="check, prepare, upload, and build a preview link")
+    s = sub.add_parser("preview", help="check, prepare, upload, and build one preview for everything waiting")
     s.add_argument("slugs", nargs="*")
     s.set_defaults(fn=cmd_preview)
-    s = sub.add_parser("publish", help="put a previewed folder on the site (only after Matt's yes)")
-    s.add_argument("slug")
+    s = sub.add_parser("publish", help="put previewed folders on the site, together (only after Matt's yes to each)")
+    s.add_argument("slugs", nargs="+")
     s.add_argument("--matt-said-yes", action="store_true")
     s.set_defaults(fn=cmd_publish)
     args = ap.parse_args()
