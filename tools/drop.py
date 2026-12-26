@@ -79,6 +79,10 @@ SHELVES = {
     "now showing": (("shows", "nowShowing"), "2:3", True),
     "coming attractions": (("shows", "attractions"), "2:3", True),
     "music videos": (("shows", "musicVideos"), "2:3", True),
+    "3580": (("shows series", "3580"), "2:3", False),
+    "dr. boffin": (("shows series", "Dr. Boffin"), "2:3", False),
+    "wpip": (("shows series", "WPIP"), "2:3", False),
+    "little folk: big country": (("shows series", "Little Folk: Big Country"), "2:3", False),
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
     "dr. rhythm": (("series", "Dr. Rhythm"), "9:16", False),
@@ -86,7 +90,7 @@ SHELVES = {
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Coming attractions, Music Videos, No Agenda, As Is, Dr. Rhythm, Detours, Explainers, The making of"
+SHELF_NAMES = "Now showing, Coming attractions, Music Videos, 3580, Dr. Boffin, WPIP, Little Folk: Big Country, No Agenda, As Is, Dr. Rhythm, Detours, Explainers, The making of"
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -159,12 +163,13 @@ def site_shelves(ref: str | None = None) -> dict:
 
 def shelf_list(shelves: dict, where) -> list:
     kind, name = where
-    if kind == "series":
-        for s in shelves["shorts"]["series"]:
+    if kind in ("series", "shows series"):  # Wander's series, or the ones on the Shows page
+        rows = shelves["shorts" if kind == "series" else "shows"].setdefault("series", [])
+        for s in rows:
             if s["title"] == name:
                 return s["items"]
         s = {"title": name, "line": "", "items": []}
-        shelves["shorts"]["series"].append(s)
+        rows.append(s)
         return s["items"]
     return shelves[kind][name]
 

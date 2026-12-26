@@ -4,6 +4,7 @@
  *   /                     the front door (Pipchi Park)
  *   /theatre              Shows        /theatre/wander   Wander
  *   /watch/<slug>         one page per film
+ *   /series/<name>        one page per series: its trailer, then the episodes that are up
  *   /library              the books    /wireless         radio dramas, music, podcasts
  *
  * Run it from the repo:  node tools/build.mjs
@@ -43,9 +44,20 @@ const same = (s = "") => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").tri
 const isTrailer = (f) => same(f.kind) === "trailer";
 const arrived = new Set([
   ...films.filter((f) => !isTrailer(f)).map((f) => same(f.title)),
-  ...shorts.series.filter((s) => s.items.length).map((s) => same(s.title)),
+  ...[...(shows.series || []), ...shorts.series].filter((s) => s.items.length).map((s) => same(s.title)),
 ]);
 const waiting = (items) => items.filter((it) => typeof it === "string" || !it.soon && !it.pill || !arrived.has(same(it.title)));
+
+// ── Series ──────────────────────────────────────────────────────────────────
+// A series opens on its own page, /series/<name>, and nothing plays until an episode is picked.
+// One with no episodes yet has no page and no poster. Its trailer is any Trailer film with the same title.
+const idOf = (title) => same(title).replace(/ /g, "-");
+const seriesHref = (s) => `/series/${idOf(s.title)}`;
+const showSeries = (shows.series || []).filter((s) => s.items.length);
+const seriesOf = (slug) => showSeries.find((s) => s.items.includes(slug));
+const trailerOf = (s) => films.find((f) => isTrailer(f) && f.mp4 && same(f.title) === same(s.title));
+const seriesPicture = (s) => s.poster || film(s.items[0]).poster || still(film(s.items[0]));
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // Where the picture comes from. A file of our own wins; YouTube plays only when there is no file.
 const playsFrom = (x) => (x.mp4 ? `data-mp4="${esc(x.mp4)}"` : `data-youtube="${esc(x.youtube)}"`);
 const elsewhere = (x) => x.mp4 || `https://www.youtube.com/watch?v=${x.youtube}`;
@@ -140,6 +152,14 @@ function poster(item, { label, meta } = {}) {
 <span class="art">${art}</span>
 <span class="name">${esc(f.title)}</span>
 <span class="meta">${esc(meta || (isTrailer(f) && f.when ? `${f.kind} · ${f.when}` : "") || `${f.kind} · ${runtime(f.seconds)}`)}</span>
+</a>`;
+  }
+  if (item.items) {
+    const art = item.poster || film(item.items[0]).poster;
+    return `<a class="poster" href="${seriesHref(item)}">
+<span class="art">${art ? `<img src="${art}" alt="${esc(item.title)}" loading="lazy">` : `<img src="${seriesPicture(item)}" alt="" loading="lazy"><span class="lettering">${esc(item.title)}</span>`}</span>
+<span class="name">${esc(item.title)}</span>
+<span class="meta">Series · ${count(item.items.length, "episode", "episodes")}</span>
 </a>`;
   }
   if (item.room) {
@@ -283,7 +303,15 @@ ${marquee({
 <h2>Now showing</h2>
 ${wall(shows.nowShowing)}
 </section>
-${shows.musicVideos.length ? `
+${showSeries.length ? `
+<section class="shelf">
+<div class="shelf-head"><div>
+<h2>Series</h2>
+<p>More than one story to a world. Pick a series to see its episodes.</p>
+</div></div>
+${wall(showSeries)}
+</section>
+` : ""}${shows.musicVideos.length ? `
 <section class="shelf">
 <div class="shelf-head"><div>
 <h2>Music Videos</h2>
@@ -335,6 +363,68 @@ ${foot}
 `;
 }
 
+// One series: its trailer (or its poster until there is one), then every episode that is up, in order.
+function seriesPage(s, tab) {
+  const eps = s.items.map(film);
+  const t = trailerOf(s);
+  const [backHref, backLabel] = tab === "Wander" ? ["/theatre/wander", "Back to Wander"] : ["/theatre", "Back to the theatre"];
+  const tall = eps[0].tall;
+  return `${head({
+    title: `${s.title}: a Pipchi series`,
+    description: s.line || `Every episode of ${s.title} so far.`,
+    path: seriesHref(s),
+    image: eps[0].card || still(eps[0]),
+  })}
+<body>
+${theatreTop(tab)}
+<main>
+<section class="series-top${t ? " with-trailer" : ""}">
+${
+  t
+    ? `<div class="trailer${t.tall ? " tall" : ""}" ${playsFrom(t)}>
+<img src="${still(t)}" alt="A still from the trailer for ${esc(s.title)}">
+<span class="quiet">${icon(I.quiet, { size: 18 })}<span>Trailer</span></span>
+</div>`
+    : `<img class="series-poster${tall ? " tall" : ""}" src="${seriesPicture(s)}" alt="">`
+}
+<div class="words">
+<p class="kicker">A Pipchi series</p>
+<h1 class="title">${esc(s.title)}</h1>
+${s.line ? `<p class="lede">${esc(s.line)}</p>` : ""}
+${
+  t
+    ? `<div class="btns"><button type="button" class="btn ghost small trailer-sound">Play the trailer</button></div>
+<noscript><p><a href="${esc(elsewhere(t))}">Watch the trailer</a></p></noscript>`
+    : ""
+}
+</div>
+</section>
+
+<section class="shelf">
+<div class="shelf-head"><div>
+<h2>Episodes</h2>
+<p>${count(eps.length, "episode", "episodes")} so far. Pick one and the lights go down.</p>
+</div></div>
+<ol class="episodes${tall ? " tall" : ""}">
+${eps
+  .map(
+    (f, i) => `<li><a class="episode" href="/watch/${f.slug}">
+<span class="num" aria-hidden="true">${i + 1}</span>
+<span class="art"><img src="${still(f)}" alt="" loading="lazy"></span>
+<span class="what"><span class="name">${esc(f.title)}</span><span class="meta">${runtime(f.seconds)}</span><span class="blurb">${esc(f.blurb)}</span></span>
+</a></li>`,
+  )
+  .join("\n")}
+</ol>
+</section>
+${thatsAll({ big: "That's every one so far.", line: "Pick an episode, or step back out.", href: backHref, label: backLabel })}
+</main>
+${foot}
+</body>
+</html>
+`;
+}
+
 // Wander: small films, full screen, in an order somebody chose. Every film has one home, a series or the
 // detours. Moods and Get Lost only borrow. The player is house/wander.js.
 const isLoop = (f) => same(f.kind) === "loop";
@@ -342,7 +432,7 @@ function wanderPage() {
   const soon = waiting(shorts.soon);
   const series = shorts.series.filter((s) => s.items.length);
   const moods = (shorts.moods || []).filter((m) => m.items.length);
-  const id = (title) => same(title).replace(/ /g, "-");
+  const id = idOf;
   const pieces = {};
   const add = (slug, home) => {
     const f = film(slug);
@@ -366,7 +456,6 @@ function wanderPage() {
 <span class="name">${esc(name)}</span>
 <span class="meta">${esc(meta)}</span>
 </a>`;
-  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const shelf = (title, line, inside) => `<section class="shelf">
 <div class="shelf-head"><div>
 <h2>${title}</h2>
@@ -434,6 +523,8 @@ ${round("w-btn-info", "About this one", "M12 11v6M12 7.2v.1M21 12a9 9 0 11-18 0 
 
 // ── One film: the player, then the credits, then a clean ending ─────────────
 function homeTab(f) {
+  const s = seriesOf(f.slug);
+  if (s) return [seriesHref(s), `Back to ${esc(s.title)}`];
   if (shorts.oneOffs.includes(f.slug) || shorts.series.some((s) => s.items.includes(f.slug))) return ["/theatre/wander", "Back to Wander"];
   return ["/theatre", "Back to the theatre"];
 }
@@ -816,7 +907,7 @@ for (const f of films) {
   if (f.makingOf) film(f.makingOf);
   if (!f.mp4 && !f.youtube) throw new Error(`"${f.slug}" has nowhere to play from: it needs an mp4 or a youtube id`);
 }
-for (const slug of [...shows.nowShowing, ...(shows.attractions || []), ...shows.musicVideos, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...(shorts.moods || []).flatMap((m) => m.items), ...maker.explainers, ...maker.makingOf])
+for (const slug of [...shows.nowShowing, ...(shows.series || []).flatMap((s) => s.items), ...(shows.attractions || []), ...shows.musicVideos, ...shorts.oneOffs, ...shorts.series.flatMap((s) => s.items), ...(shorts.moods || []).flatMap((m) => m.items), ...maker.explainers, ...maker.makingOf])
   if (typeof slug === "string") film(slug);
 
 let feeds = {};
@@ -835,7 +926,9 @@ if (open.theatre) {
   await put("theatre/index.html", showsPage());
   await put("theatre/wander.html", wanderPage());
   for (const f of films) await put(`watch/${f.slug}.html`, filmPage(f));
-} else await shut("theatre", "watch");
+  await shut("series"); // a series that has emptied takes its page with it
+  for (const s of showSeries) await put(`series/${idOf(s.title)}.html`, seriesPage(s, "Shows"));
+} else await shut("theatre", "watch", "series");
 if (open.library) await put("library/index.html", libraryPage());
 else await shut("library");
 if (open.wireless) await put("wireless/index.html", wirelessPage(feeds));
