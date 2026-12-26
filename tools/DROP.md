@@ -12,7 +12,7 @@ Pipchi Drop/
     film.mp4        or .mov, any size
     poster.png      2:3 for Shows, 9:16 for Wander, 16:9 for Maker Videos
     film.txt        the details, below
-    still.jpg       optional, 16:9, for link previews
+    still.jpg       optional, 16:9, for link previews (for a tall film, a tall still is its cover)
     trailer.mp4     optional
     captions.srt    optional (.vtt works too)
 ```

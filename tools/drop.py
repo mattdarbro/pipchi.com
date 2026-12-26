@@ -408,7 +408,9 @@ def read_folder(folder: Path, films: dict, shelves: dict, others: set) -> dict:
             P.append(f"“{by['still'].name}” can't be read as a picture.")
         else:
             plan["still"] = size
-            if abs(size[0] / size[1] - 16 / 9) / (16 / 9) > 0.04:
+            film = plan.get("film") if isinstance(plan.get("film"), dict) else {}
+            cover = size[1] > size[0] and film.get("height", 0) > film.get("width", 0)  # a tall cover for a tall film
+            if not cover and abs(size[0] / size[1] - 16 / 9) / (16 / 9) > 0.04:
                 W.append(f"The still is {size[0]} × {size[1]}. Link previews want 16:9 (for example 1920 × 1080), so it will be cropped when shared.")
     if "captions" in by:
         body = by["captions"].read_text(encoding="utf-8-sig", errors="replace")
@@ -648,6 +650,8 @@ def prepare(plan: dict, films: dict) -> dict:
     for role, p in files.items():
         prep["fingerprint"][role] = sha8(p)
     tall = was.get("tall", False)
+    size = image_size(files["still"]) if "still" in files else None
+    tall_still = bool(size and size[1] > size[0])
 
     if "film" in files:
         f, h = plan["film"], sha8(files["film"])
@@ -662,7 +666,7 @@ def prepare(plan: dict, films: dict) -> dict:
         elif was.get("tall"):
             S["tall"] = None
         # A new film with no still gets a frame from the film. Matt sees it in the preview.
-        if plan["new"] and ("still" not in files or tall):
+        if plan["new"] and ("still" not in files or (tall and not tall_still)):
             frame = WORK / "img" / f"{slug}.{h}.frame.jpg"
             grab_frame(files["film"], f, frame)
             S["still"] = f"/images/house/films/{slug}.{h}.jpg"
@@ -672,9 +676,9 @@ def prepare(plan: dict, films: dict) -> dict:
         h = sha8(files["still"])
         img = WORK / "img" / f"{slug}.{h}.still.jpg"
         web_image(files["still"], img, 1280)
-        # A tall film keeps a tall picture on its screen; the 16:9 still is for link previews.
-        field = "card" if tall else "still"
-        S[field] = f"/images/house/films/{slug}.{h}.{'card.' if tall else ''}jpg"
+        # A tall film keeps a tall picture on its screen: a tall still is its cover, a 16:9 one is only for link previews.
+        card = tall and not tall_still
+        S["card" if card else "still"] = f"/images/house/films/{slug}.{h}.{'card.' if card else ''}jpg"
         prep["copy"].append((str(img), S[field].lstrip("/")))
     if "poster" in files:
         h = sha8(files["poster"])
