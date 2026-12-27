@@ -463,9 +463,6 @@ ${round("w-btn-info", "About this one", "M12 11v6M12 7.2v.1M21 12a9 9 0 11-18 0 
 <span class="w-arrows">${round("w-btn-prev", "The one before", "M6 15l6-6 6 6")}${round("w-btn-next", "Next", "M6 9l6 6 6-6")}</span>
 </span></div>
 <button type="button" class="w-round w-begin" aria-label="Play" hidden>${icon(I.play, { size: 40, fill: true })}</button>
-<div class="w-end" hidden><h2></h2><p></p>
-<div class="btns"><button type="button" class="btn small w-end-next">Next</button><button type="button" class="btn ghost small w-end-again"></button><button type="button" class="btn ghost small w-end-leave">Leave</button></div>
-<div class="btns w-others"></div></div>
 <div class="w-info" hidden><h2></h2><p class="w-meta"></p><p class="w-blurb"></p>
 <div class="btns"><button type="button" class="btn small w-follow" hidden></button><button type="button" class="btn ghost small w-sound">Turn the sound off</button><button type="button" class="btn ghost small w-info-close">Close</button></div></div>
 <div class="w-bar"><i></i></div>
@@ -507,7 +504,7 @@ ${theatreTop("Wander")}
 ${marquee({
     kicker: "Got a minute?",
     title: "Wander",
-    lede: "Wanders are experiments in visual storytelling. Small stories, one after another. Swipe up for the next. Every wander has an end, and nothing moves on without you.",
+    lede: "Wanders are experiments in visual storytelling. Each one loops until you swipe up for the next. Nothing moves on without you.",
     image: "/images/house/bumper-skyline.jpg",
     alt: "The Pipchi bumper: a city skyline in silhouette on a glowing screen",
   })}

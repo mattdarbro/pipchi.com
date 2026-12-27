@@ -1,6 +1,6 @@
 /* Wander: small films, full screen, one after another in an order somebody chose.
    Swipe up (or press the down arrow) for the next, down for the one before, X to leave.
-   A loop repeats. A story ends and waits. Every wander has an end.
+   Each film loops until you move on, and nothing moves on without you.
    Without scripts each cover is an ordinary link to that film's own page.
    Everything is written to the page as text, never as HTML. */
 (function () {
@@ -14,8 +14,8 @@
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   var slide = $('.w-slide'), still = $('.w-still'), video = $('video');
   var bar = $('.w-bar i'), where = $('.w-where'), begin = $('.w-begin');
-  var info = $('.w-info'), infoBtn = $('.w-btn-info'), end = $('.w-end');
-  var key = null, order = [], at = 0, from = null, quietTimer, finished = false, pushed = false;
+  var info = $('.w-info'), infoBtn = $('.w-btn-info');
+  var key = null, order = [], at = 0, from = null, quietTimer, pushed = false;
 
   var shuffle = function (a) {
     a = a.slice();
@@ -38,7 +38,7 @@
     box.classList.remove('quiet');
     clearTimeout(quietTimer);
     quietTimer = setTimeout(function () {
-      if (!video.paused && info.hidden && end.hidden && !box.querySelector('button:focus-visible')) box.classList.add('quiet');
+      if (!video.paused && info.hidden && !box.querySelector('button:focus-visible')) box.classList.add('quiet');
     }, 2800);
   };
   var play = function () {
@@ -68,12 +68,12 @@
   };
 
   var show = function (i, dir) {
-    at = i; finished = false;
+    at = i;
     var p = piece();
-    end.hidden = true; begin.hidden = true; showInfo(false);
+    begin.hidden = true; showInfo(false);
     video.pause();
     still.src = p.still; still.hidden = false; bar.style.width = '0';
-    video.loop = !!p.loop; video.src = p.mp4; video.setAttribute('aria-label', p.title);
+    video.loop = true; video.src = p.mp4; video.setAttribute('aria-label', p.title);
     where.textContent = data.wanders[key].title + ' · ' + (at + 1) + ' of ' + order.length;
     text('.w-now', p.title);
     arrow('.w-btn-prev', at > 0); arrow('.w-btn-next', at + 1 < order.length);
@@ -87,31 +87,9 @@
     play(); wake();
   };
 
-  var showEnd = function (over) {
-    finished = over; end.hidden = false; box.classList.remove('quiet');
-    var nextOne = !over && data.pieces[order[at + 1]];
-    text('.w-end h2', over ? (key === 'get-lost' ? "You've seen it all." : "That's the end of this one.") : 'Next: ' + nextOne.title);
-    text('.w-end p', over ? 'Stay as long as the story lasts.' : 'Swipe up when you’re ready.');
-    $('.w-end-next').hidden = over;
-    $('.w-end-again').textContent = over ? (key === 'get-lost' ? 'Shuffle and go again' : 'Start again') : 'Watch again';
-    var others = $('.w-others'); others.textContent = ''; others.hidden = !over;
-    if (over) Object.keys(data.wanders).forEach(function (k) {
-      if (k === key) return;
-      var b = doc.createElement('button');
-      b.type = 'button'; b.className = 'btn ghost small'; b.textContent = data.wanders[k].title;
-      b.addEventListener('click', function () { data.wanders[k].page ? toPage(data.wanders[k].page) : start(k, 0); });
-      others.appendChild(b);
-    });
-  };
-  var next = function () {
-    if (finished) return;
-    if (at + 1 < order.length) show(at + 1, 1);
-    else { video.pause(); showInfo(false); showEnd(true); }
-  };
-  var prev = function () {
-    if (finished) { show(at, -1); return; }
-    if (at > 0) show(at - 1, -1);
-  };
+  // Past the last film, or before the first, there is nowhere to go: the one on screen keeps looping.
+  var next = function () { if (at + 1 < order.length) show(at + 1, 1); };
+  var prev = function () { if (at > 0) show(at - 1, -1); };
 
   var start = function (k, i) {
     key = k; order = k === 'get-lost' ? lost() : data.wanders[k].items.slice();
@@ -156,18 +134,14 @@
   video.addEventListener('timeupdate', function () {
     if (video.duration) bar.style.width = (video.currentTime / video.duration) * 100 + '%';
   });
-  video.addEventListener('ended', function () { showInfo(false); showEnd(at + 1 >= order.length); });
 
-  var toggle = function () { if (!end.hidden) return; video.paused ? play() : video.pause(); wake(); };
+  var toggle = function () { video.paused ? play() : video.pause(); wake(); };
   $('.w-btn-close').addEventListener('click', leave);
   $('.w-btn-next').addEventListener('click', next);
   $('.w-btn-prev').addEventListener('click', prev);
   infoBtn.addEventListener('click', function () { showInfo(info.hidden); });
   $('.w-info-close').addEventListener('click', function () { showInfo(false); infoBtn.focus({ preventScroll: true }); });
   begin.addEventListener('click', play);
-  $('.w-end-next').addEventListener('click', next);
-  $('.w-end-again').addEventListener('click', function () { finished ? start(key, 0) : show(at, 0); });
-  $('.w-end-leave').addEventListener('click', leave);
   $('.w-follow').addEventListener('click', function () {
     var slug = order[at], home = data.pieces[slug].home;
     start(home, data.wanders[home].items.indexOf(slug));
@@ -187,7 +161,7 @@
   area.addEventListener('pointermove', function (e) {
     if (y0 === null) { if (e.pointerType === 'mouse') wake(); return; }
     dy = e.clientY - y0;
-    if (!calm.matches) slide.style.transform = 'translateY(' + (at === 0 && dy > 0 ? dy / 4 : dy) + 'px)';
+    if (!calm.matches) slide.style.transform = 'translateY(' + ((at === 0 && dy > 0) || (at + 1 === order.length && dy < 0) ? dy / 4 : dy) + 'px)';
   });
   var up = function (e) {
     if (y0 === null) return;

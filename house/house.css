@@ -607,15 +607,11 @@ html.wandering { overflow: hidden; }
 .wander.quiet .w-top button, .wander.quiet .w-foot button { pointer-events: none; }
 .wander.quiet { cursor: none; }
 .wander .w-begin { position: absolute; inset: 0; margin: auto; z-index: 3; width: 92px; height: 92px; background: var(--ivory); color: var(--night); }
-.w-info, .w-end { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.w-info { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .w-info {
   left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 80%; overflow: auto;
   padding: 26px 24px max(26px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--card); border: 1px solid var(--line); border-bottom: 0;
 }
-.w-info h2, .w-end h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; }
+.w-info h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; }
 .w-meta { font-size: 14px; color: var(--soft); }
 .w-blurb { font-size: 17px; }
-.w-end { inset: 0; justify-content: center; align-items: center; text-align: center; padding: 80px 24px; background: rgba(0, 0, 0, .78); pointer-events: none; }
-.w-end button { pointer-events: auto; }
-.w-end .btns { justify-content: center; }
-.w-end p { color: var(--soft); }

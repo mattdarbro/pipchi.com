@@ -44,7 +44,7 @@ When: Coming early 2027
 - **Youtube** is only a record of where else the film is. The page plays our own copy.
 - **Goes with** is for a making-of: it names the film it is about.
 - **Explainers** and **The making of** both hang on one shelf at the foot of the Shows page, “From the workbench”. Use `Kind: Maker Video`. The shelf is hidden until there is a film on it.
-- **Wander** (`/theatre/wander`) plays tall films full screen, one after another. Every film there has one home: a series (No Agenda, As Is, Dr. Rhythm) or **Detours**, for stories that stand alone. Use `Kind: Microstory`, or `Kind: Loop` for a short moody one that should repeat. **Get Lost** shuffles everything by itself. **Moods** are put together by hand in `films/_shelves.json` under `shorts.moods`: `{ "title": "Rain", "line": "...", "items": ["slug", "slug"] }`. A series marked `inOrder` only offers its first episode to Get Lost.
+- **Wander** (`/theatre/wander`) plays tall films full screen, one after another. Every film there has one home: a series (No Agenda, As Is, Dr. Rhythm) or **Detours**, for stories that stand alone. Use `Kind: Microstory`, or `Kind: Loop` for a short moody one that Get Lost spaces out between stories. Every film there loops until the visitor moves on. **Get Lost** shuffles everything by itself. **Moods** are put together by hand in `films/_shelves.json` under `shorts.moods`: `{ "title": "Rain", "line": "...", "items": ["slug", "slug"] }`. A series marked `inOrder` only offers its first episode to Get Lost.
 - **When** is for a trailer: it shows under the poster and on the trailer's page.
 - Genre, Style and World are kept but not shown yet.
 
