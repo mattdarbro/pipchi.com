@@ -90,11 +90,15 @@ SHELVES = {
     "no agenda": (("series", "No Agenda"), "9:16", False),
     "as is": (("series", "As Is"), "9:16", False),
     "dr. rhythm": (("series", "Dr. Rhythm"), "9:16", False),
+    "margaux, community affairs": (("series", "Margaux, Community Affairs"), "9:16", False),
+    "gus and stork": (("series", "Gus and Stork"), "9:16", False),
+    "admit it": (("series", "Admit It"), "9:16", False),
     "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_NAMES = "Now showing, Coming attractions, Music Videos, 3580, Dr. Boffin, WPIP, Little Folk: Big Country, No Agenda, As Is, Dr. Rhythm, Detours, Explainers, The making of"
+SHELF_LIST = ["Now showing", "Coming attractions", "Music Videos", "3580", "Dr. Boffin", "WPIP", "Little Folk: Big Country", "No Agenda", "As Is", "Dr. Rhythm", "Margaux, Community Affairs", "Gus and Stork", "Admit It", "Detours", "Explainers", "The making of"]
+SHELF_NAMES = "; ".join(SHELF_LIST)
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}
 
@@ -186,7 +190,7 @@ def shelf_of(shelves: dict, slug: str):
 
 
 def pretty_shelf(label: str | None) -> str:
-    for nice in SHELF_NAMES.split(", "):
+    for nice in SHELF_LIST:
         if nice.lower() == label:
             return nice
     return "no shelf"
@@ -932,6 +936,8 @@ def cmd_preview(args):
         good = [p for p in asked if not p["problems"]]
         if not good:
             return 1
+        if args.slugs:  # named folders go on their shelf in the order they were named
+            good.sort(key=lambda p: args.slugs.index(p["slug"]))
 
         current = {}  # slug -> state, for folders that have not changed since their preview
         for p in plans:
