@@ -1018,6 +1018,7 @@ def cmd_publish(args):
     with Lock():
         fetch()
         films, _shelves, plans = read_drop(slugs)
+        plans.sort(key=lambda p: slugs.index(p["slug"]))  # shelves take them in the order they were named
         states = {}
         for plan in plans:  # every folder has to pass before any of them goes up
             slug = plan["slug"]
