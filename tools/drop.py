@@ -88,14 +88,13 @@ SHELVES = {
     "wpip": (("shows series", "WPIP"), "2:3", False),
     "little folk: big country": (("shows series", "Little Folk: Big Country"), "2:3", False),
     "no agenda": (("series", "No Agenda"), "9:16", False),
-    "as is": (("series", "As Is"), "9:16", False),
     "dr. rhythm": (("series", "Dr. Rhythm"), "9:16", False),
     "admit it": (("series", "Admit It"), "9:16", False),
     "detours": (("shorts", "oneOffs"), "9:16", True),
     "explainers": (("maker", "explainers"), "16:9", True),
     "the making of": (("maker", "makingOf"), "16:9", True),
 }
-SHELF_LIST = ["Now showing", "Coming attractions", "Music Videos", "3580", "Dr. Boffin", "WPIP", "Little Folk: Big Country", "No Agenda", "As Is", "Dr. Rhythm", "Admit It", "Detours", "Explainers", "The making of"]
+SHELF_LIST = ["Now showing", "Coming attractions", "Music Videos", "3580", "Dr. Boffin", "WPIP", "Little Folk: Big Country", "No Agenda", "Dr. Rhythm", "Admit It", "Detours", "Explainers", "The making of"]
 SHELF_NAMES = "; ".join(SHELF_LIST)
 SHAPES = {"2:3": 2 / 3, "9:16": 9 / 16, "16:9": 16 / 9}
 SHAPE_EXAMPLE = {"2:3": "1000 × 1500", "9:16": "1080 × 1920", "16:9": "1920 × 1080"}

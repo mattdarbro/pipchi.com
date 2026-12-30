@@ -74,12 +74,6 @@
         ]
       },
       {
-        "title": "As Is",
-        "line": "A microdrama, told in small episodes. Start at one.",
-        "items": [],
-        "inOrder": true
-      },
-      {
         "title": "Dr. Rhythm",
         "line": "An old robot, a tabby cat, and a world that keeps moving on. Start at one.",
         "items": [
@@ -89,13 +83,7 @@
         ]
       }
     ],
-    "soon": [
-      {
-        "title": "As Is",
-        "kind": "A microdrama in about forty small episodes",
-        "pill": "Being made"
-      }
-    ],
+    "soon": [],
     "oneOffs": [
       "arcade-puppy",
       "burger-dance",
