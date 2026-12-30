@@ -955,6 +955,7 @@ def cmd_preview(args):
         # Films still waiting from an earlier preview come along, so the one new link shows everything.
         names = {p["slug"] for p in good}
         along = [p for p in plans if p["slug"] in current and p["slug"] not in names]
+        along.sort(key=lambda p: state_path(p["slug"]).stat().st_mtime_ns)  # keep the order they were first previewed in
         if along:
             say(f"Also in this preview, still waiting for a yes: {', '.join(p['slug'] for p in along)}\n")
 
