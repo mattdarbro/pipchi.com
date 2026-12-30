@@ -1,6 +1,7 @@
 {
   "shows": {
     "nowShowing": [
+      "where-it-went",
       "sunday-rain",
       "the-muster-bell",
       "andrews-fruit",
@@ -81,6 +82,11 @@
           "900-dollar-ram",
           "robots-bad-dream"
         ]
+      },
+      {
+        "title": "Admit It",
+        "line": "",
+        "items": []
       }
     ],
     "soon": [],
