@@ -668,3 +668,21 @@ a.door-tile:hover { transform: translateY(-4px); box-shadow: 0 0 50px rgba(243, 
   .gate-letter .line .btn { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 460px) { .top.bare .places { display: none; } }
+
+.glimpses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 24px; }
+.glimpse { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-decoration: none; transition: transform .25s ease; }
+.glimpse:hover { transform: translateY(-5px); color: var(--ivory); }
+.glimpse .art {
+  position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 8px;
+  border-radius: 10px; background: #1c1c1e; filter: saturate(.7) brightness(.9); transition: filter .3s ease;
+}
+.glimpse:hover .art, .glimpse:focus-visible .art { filter: none; }
+.glimpse .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.glimpse .play {
+  position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 999px; background: var(--ivory); color: var(--night); box-shadow: 0 0 30px rgba(243, 241, 236, 0.5);
+}
+.glimpse .kicker { font-size: 22px; }
+.glimpse .name { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.15; }
+.glimpse .what { font-size: 16px; line-height: 1.45; color: var(--soft); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.glimpse .meta { font-size: 14px; color: var(--soft); }
