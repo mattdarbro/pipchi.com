@@ -185,29 +185,25 @@ const wall = (items, cls = "", opts = () => ({})) =>
 
 // ── The front door ──────────────────────────────────────────────────────────
 function frontDoor() {
-  // An open door is a link. A closed one is a plain card that says "Coming soon".
-  const sign = ({ id, href, glyph, name, what, go, addr, isOpen }) =>
+  // An open door is a link. A closed one is a plain tile that says "Being built".
+  const door = ({ id, href, glyph, name, what, go, isOpen }) =>
     isOpen
-      ? `<a class="sign"${id ? ` id="${id}"` : ""} href="${href}">
-<span class="lamp" aria-hidden="true" style="color:#0E0E0F">${icon(glyph, { size: 32, sw: 1.6 })}</span>
-<span class="words">
-<span class="name" role="heading" aria-level="3">${name}</span>
+      ? `<a class="door-tile"${id ? ` id="${id}"` : ""} href="${href}">
+<span class="lamp" aria-hidden="true" style="color:#0E0E0F">${icon(glyph, { size: 26, sw: 1.6 })}</span>
+<span class="name" role="heading" aria-level="2">${name}</span>
 <span class="what">${what}</span>
 <span class="go">${go}</span>
-${addr ? `<span class="addr">${addr}</span>` : ""}
-</span>
 </a>`
-      : `<div class="sign soon"${id ? ` id="${id}"` : ""}>
-<span class="lamp" aria-hidden="true">${icon(glyph, { size: 32, sw: 1.6 })}</span>
-<span class="words">
-<span class="name" role="heading" aria-level="3">${name}</span>
+      : `<div class="door-tile soon"${id ? ` id="${id}"` : ""}>
+<span class="lamp" aria-hidden="true">${icon(glyph, { size: 26, sw: 1.6 })}</span>
+<span class="name" role="heading" aria-level="2">${name}</span>
 <span class="what">${what}</span>
-<span class="pill">Coming soon</span>
-</span>
+<span class="pill">Being built</span>
 </div>`;
-  const anyOpen = open.theatre || open.library || open.wireless;
   const allOpen = open.theatre && open.library && open.wireless && open.rides;
   const nav = [open.theatre && `<a href="/theatre">The Theatre</a>`, open.library && `<a href="/library">The Library</a>`, open.wireless && `<a href="/wireless">The Wireless</a>`].filter(Boolean).join("");
+  // A taste of the Theatre, right under the doors: the newest films that have a real poster.
+  const tonight = open.theatre ? shows.nowShowing.filter((x) => typeof x === "string" && film(x).poster).slice(0, 6) : [];
   return `${head({
     title: "Pipchi Park: strange and beautiful worlds",
     description: "Step inside. Every corner of the park opens on a world we made, and every visit has an ending.",
@@ -219,49 +215,39 @@ ${brand}
 ${nav ? `<nav class="places" aria-label="Places in the park">${nav}</nav>` : ""}
 </header>
 <main>
-<section class="marquee door">
-<div>
+<section class="gate">
+<div class="gate-head">
 <p class="kicker">Pipchi Productions presents</p>
 <h1 class="title">Pipchi Park</h1>
 <p class="motto">Strange And Beautiful Worlds</p>
-<p class="lede">${allOpen ? "Step inside. Every corner of the park opens on a world we made, and every visit has an ending." : "A small park of worlds we made: films, books, radio dramas and songs. The doors are going up one at a time."}</p>
-<div class="btns">
-${allOpen ? `<a class="btn" href="#places">Come in</a>` : `<a class="btn" href="#letter">Tell me when a door opens</a>`}
-${open.theatre ? `<a class="btn ghost" href="/theatre" style="border-color:#F3F1EC">Straight to the theatre</a>` : ""}
+<p class="lede">${allOpen ? "Four doors. Each one opens on a world we made, and every visit has an ending." : "Four doors, each on a world we made. Two are open tonight."}</p>
 </div>
+<div class="doors" id="places">
+${door({ id: "watch", href: "/theatre", glyph: I.film, name: "The Theatre", what: "Short films, series and music videos.", go: "Take a seat", isOpen: open.theatre })}
+${door({ href: "https://park.pipchi.com", glyph: I.compass, name: "The Rides", what: "Stroll or ride through the worlds.", go: "Walk the park", isOpen: open.rides })}
+${door({ id: "books", href: "/library", glyph: I.book, name: "The Library", what: "The books we wrote.", go: "Browse the shelves", isOpen: open.library })}
+${door({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio dramas, music and podcasts.", go: "Tune in", isOpen: open.wireless })}
 </div>
-<img src="/images/house/bumper-park.jpg" alt="The Pipchi bumper: a city skyline with a heart, paintbrushes, gears, an atom, two cars on a ramp and glowing light bulbs" width="1280" height="720">
-</section>
-
-<section class="letter" id="letter" aria-labelledby="letter-h">
-<div class="words">
-<h2 id="letter-h">A note when a door opens</h2>
-<p>Leave your email and I'll write when something new goes up. A short note from me, only then.</p>
-</div>
-<form class="signup" action="/api/subscribe" method="post" data-signup>
-<label for="signup-email">Your email</label>
+<form class="signup gate-letter" id="letter" action="/api/subscribe" method="post" data-signup>
+<label for="signup-email">${allOpen ? "A note when something new goes up" : "A note when a door opens"}</label>
 <div class="line">
 <input id="signup-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
 <button type="submit" class="btn">Put me on the list</button>
 </div>
 <p class="stagedoor" aria-hidden="true"><label>Leave this one empty <input type="text" name="stagedoor" tabindex="-1" autocomplete="off"></label></p>
 <p class="said" role="status" aria-live="polite"></p>
-<p class="small">Only used for these notes. <a href="/privacy">Privacy</a></p>
+<p class="small">A short note from me, only then. <a href="/privacy">Privacy</a></p>
 </form>
 </section>
-
-<section class="where" id="places">
-<div class="where-head">
-<h2>${allOpen ? "Where to tonight?" : "What's going up"}</h2>
-<p>${allOpen ? "Pick the kind of evening you feel like. Each one leads somewhere finished." : anyOpen ? "Some doors are open. The rest are still being built." : "Four doors, still being built. Each one will lead somewhere finished."}</p>
-</div>
-<div class="signs" id="rooms">
-${sign({ id: "watch", href: "/theatre", glyph: I.film, name: "The Theatre", what: "Short films and music videos, hung up as posters. Pick one and the lights go down.", go: "Take a seat", isOpen: open.theatre })}
-${sign({ id: "books", href: "/library", glyph: I.book, name: "The Library", what: "The books we wrote: Mr. Chester, Bellweather, Admit It. Finished, printed and ready to go home with you.", go: "Browse the shelves", isOpen: open.library })}
-${sign({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio dramas, music and podcasts. Close your eyes and let the sound do the pictures.", go: "Tune in", isOpen: open.wireless })}
-${sign({ href: "https://park.pipchi.com", glyph: I.compass, name: "The Rides", what: "Stroll or ride through the worlds: Dr Boffin's Gallery, Victorian Lo-fi, the Italian Postcard, the Brazilian Diorama.", go: "Walk the park", addr: "park.pipchi.com", isOpen: open.rides })}
-</div>
-</section>
+${tonight.length ? `
+<section class="shelf gate-shelf">
+<div class="shelf-head"><div>
+<h2>Now showing at the Theatre</h2>
+<p>Pick a poster and the lights go down.</p>
+</div></div>
+${wall(tonight)}
+<a class="more" href="/theatre">Everything at the Theatre</a>
+</section>` : ""}
 </main>
 ${foot}
 </body>

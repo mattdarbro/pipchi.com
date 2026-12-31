@@ -615,3 +615,56 @@ html.wandering { overflow: hidden; }
 .w-info h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; }
 .w-meta { font-size: 14px; color: var(--soft); }
 .w-blurb { font-size: 17px; }
+
+/* ── The front door, with the four places on the first screen ──────────── */
+.gate {
+  display: flex; flex-direction: column; gap: 28px; padding: 20px 5% 56px;
+  background-color: var(--night);
+  background-image: var(--grain),
+    radial-gradient(circle at 50% 0%, rgba(14, 14, 15, 0) 0%, #0E0E0F 62%),
+    repeating-conic-gradient(from 0deg at 50% 0%, rgba(243, 241, 236, .09) 0deg 5deg, rgba(243, 241, 236, 0) 5deg 10deg);
+}
+.gate-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.gate-head .kicker { font-size: clamp(20px, 2.4vw, 26px); }
+.gate-head .title { font-size: clamp(44px, 6vw, 76px); }
+.gate-head .motto { margin-top: 2px; font-size: clamp(18px, 2vw, 22px); }
+.gate-head .lede { margin-top: 4px; max-width: none; font-size: 17px; }
+.doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.door-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 18px 18px 16px;
+  border-radius: 16px; border: 4px dotted rgba(243, 241, 236, 0.7); background: var(--card); text-decoration: none;
+  transition: transform .25s ease, box-shadow .25s ease; scroll-margin-top: 24px;
+}
+a.door-tile:hover { transform: translateY(-4px); box-shadow: 0 0 50px rgba(243, 241, 236, .16); color: var(--ivory); }
+.door-tile .lamp {
+  display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: none;
+  border-radius: 999px; background: var(--ivory); box-shadow: 0 0 30px rgba(243, 241, 236, 0.55);
+}
+.door-tile .name { font-family: var(--sign); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; text-shadow: var(--letter-shadow); }
+.door-tile .what { font-size: 15px; line-height: 1.4; color: var(--soft); }
+.door-tile .go { margin-top: auto; padding-top: 4px; font-weight: 700; font-size: 16px; color: #FFFFFF; text-decoration: underline; text-underline-offset: 5px; }
+.door-tile.soon { border-color: rgba(243, 241, 236, 0.28); background: transparent; }
+.door-tile.soon .lamp { background: transparent; border: 1.5px solid rgba(243, 241, 236, 0.4); box-shadow: none; color: var(--soft); }
+.door-tile.soon .name { color: var(--soft); text-shadow: none; }
+.door-tile.soon .pill {
+  margin-top: auto; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid rgba(243, 241, 236, 0.4); font-size: 12px; font-weight: 500; color: var(--soft);
+}
+.gate-letter { width: 100%; max-width: 620px; margin: 0 auto; gap: 8px; }
+.gate-letter > label { font-family: var(--serif); font-weight: 600; font-size: 20px; text-align: center; }
+.gate-letter .small, .gate-letter .said { text-align: center; }
+.gate-letter .said:empty { display: none; }
+.gate-shelf { padding-top: 8px; }
+@media (max-width: 820px) {
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .gate { gap: 20px; padding-top: 4px; }
+  .gate-head .lede { display: none; }
+}
+@media (max-width: 460px) {
+  .door-tile { padding: 14px 12px 12px; gap: 6px; border-width: 3px; }
+  .door-tile .lamp { width: 40px; height: 40px; }
+  .door-tile .what { font-size: 13px; }
+  .door-tile .go { font-size: 15px; }
+  .gate-letter .line .btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 460px) { .top.bare .places { display: none; } }
