@@ -669,7 +669,9 @@ a.door-tile:hover { transform: translateY(-4px); box-shadow: 0 0 50px rgba(243, 
 }
 @media (max-width: 460px) { .top.bare .places { display: none; } }
 
-.glimpses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 24px; }
+.glimpses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 16px; }
+@media (max-width: 1100px) { .glimpses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } }
+@media (max-width: 600px) { .glimpses { grid-template-columns: minmax(0, 1fr); } }
 .glimpse { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-decoration: none; transition: transform .25s ease; }
 .glimpse:hover { transform: translateY(-5px); color: var(--ivory); }
 .glimpse .art {

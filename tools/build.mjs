@@ -202,22 +202,28 @@ function frontDoor() {
 </div>`;
   const allOpen = open.theatre && open.library && open.wireless && open.rides;
   const nav = [open.theatre && `<a href="/theatre">The Theatre</a>`, open.library && `<a href="/library">The Library</a>`, open.wireless && `<a href="/wireless">The Wireless</a>`].filter(Boolean).join("");
-  // Highlights, right under the doors: the two newest films, and a look inside the park. Not the whole Theatre.
-  const newest = open.theatre ? shows.nowShowing.filter((x) => typeof x === "string").slice(0, 2).map(film) : [];
+  // Highlights, right under the doors: two films Matt picked, and two looks inside the park. Not the whole Theatre.
+  // To change the films, change the two names here (the folder names from /watch/...).
+  const FRONT_FILMS = ["the-keeper-at-bellweather", "stained-glass"];
+  const picked = open.theatre ? FRONT_FILMS.map(film) : [];
   const glimpse = (f) => `<a class="glimpse" href="/watch/${f.slug}">
 <span class="art"><img src="${still(f)}" alt="" loading="lazy"><span class="play" aria-hidden="true">${icon(I.play, { size: 22, fill: true })}</span></span>
-<span class="kicker">New at the Theatre</span>
+<span class="kicker">At the Theatre</span>
 <span class="name" role="heading" aria-level="3">${esc(f.title)}</span>
 <span class="what">${esc(f.blurb || "")}</span>
 <span class="meta">${esc(f.kind)} · ${runtime(f.seconds)}</span>
 </a>`;
-  const inside = open.rides ? `<a class="glimpse" href="https://park.pipchi.com">
-<span class="art"><img src="/images/house/park-inside.jpg" alt="Inside the park: Dr. Boffin's study, a round library with three glowing dioramas and a red carpet" loading="lazy"></span>
+  const ride = ({ src, alt, name, what }) => `<a class="glimpse" href="https://park.pipchi.com">
+<span class="art"><img src="${src}" alt="${esc(alt)}" loading="lazy"></span>
 <span class="kicker">Inside the Rides</span>
-<span class="name" role="heading" aria-level="3">Dr. Boffin's Study</span>
-<span class="what">A round library, three glowing dioramas, and a host in a tuxedo. Walk in and look around.</span>
+<span class="name" role="heading" aria-level="3">${name}</span>
+<span class="what">${what}</span>
 <span class="meta">park.pipchi.com</span>
-</a>` : "";
+</a>`;
+  const inside = open.rides ? [
+    ride({ src: "/images/house/park-motorcar.jpg", alt: "Inside the park at night: a red motorcar with its headlamps on, waiting at a glass-roofed station, with a London policeman tipping his helmet", name: "The Motorcar Station", what: "London, 1902. A red motorcar is waiting under the glass, headlamps on. Take it round the Lower Loop." }),
+    ride({ src: "/images/house/park-study.jpg", alt: "Inside the park: Dr. Boffin's study, a round library with glowing dioramas, a red carpet and a brass robot", name: "Dr. Boffin's Study", what: "A round library, glowing dioramas, and a brass robot who'd like a word. Walk in and look around." }),
+  ].join("\n") : "";
   return `${head({
     title: "Pipchi Park: strange and beautiful worlds",
     description: "Step inside. Every corner of the park opens on a world we made, and every visit has an ending.",
@@ -253,14 +259,14 @@ ${door({ href: "/wireless", glyph: I.radio, name: "The Wireless", what: "Radio d
 <p class="small">A short note from me, only then. <a href="/privacy">Privacy</a></p>
 </form>
 </section>
-${newest.length || inside ? `
+${picked.length || inside ? `
 <section class="shelf gate-shelf">
 <div class="shelf-head"><div>
 <h2>A look inside</h2>
-<p>What's new tonight, and what the park looks like once you're through the gate.</p>
+<p>Two from the Theatre, and what the park looks like once you're through the gate.</p>
 </div></div>
 <div class="glimpses">
-${newest.map(glimpse).join("\n")}
+${picked.map(glimpse).join("\n")}
 ${inside}
 </div>
 </section>` : ""}
